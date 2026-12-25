@@ -1,13 +1,19 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { Building2, Phone, Lock, ArrowLeft, ArrowRight, Stethoscope, CheckCircle2, KeyRound, ShieldCheck } from 'lucide-react';
+import {
+  Building2, Lock, ArrowLeft, ArrowRight, CheckCircle2, KeyRound,
+  ShieldCheck, Stethoscope, ClipboardList, FileText, BarChart3,
+  Eye, EyeOff, AlertCircle, Zap, FileEdit
+} from 'lucide-react';
 import ForgotPasswordModal from './ForgotPasswordModal';
 
 export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegister }) {
   const { login } = useAuth();
-  
+
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
 
   const handleBack = () => {
@@ -17,19 +23,21 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    setFormError('');
     const cleanPhone = phone.replace(/\D/g, '');
     if (cleanPhone.length !== 10) {
-      alert('❌ Please enter a valid 10-digit Hospital Phone Number!');
+      setFormError('Please enter a valid 10-digit hospital official phone number.');
       return;
     }
     if (!/^[6-9]/.test(cleanPhone)) {
-      alert('❌ Invalid Mobile Number! Indian phone numbers must start with 6, 7, 8, or 9.');
+      setFormError('Indian mobile numbers must start with 6, 7, 8, or 9.');
       return;
     }
     login(cleanPhone, password);
   };
 
   const handleFillDemo = (autoLogin = false) => {
+    setFormError('');
     setPhone('9123456789');
     setPassword('hospital123');
     if (autoLogin) {
@@ -39,132 +47,135 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
     }
   };
 
+  const isPhoneValid = phone.length === 10 && /^[6-9]\d{9}$/.test(phone);
+  const isPhoneInvalidStart = phone.length > 0 && !/^[6-9]/.test(phone);
+
   return (
-    <div className="min-h-[calc(100vh-65px)] flex-1 flex flex-col md:flex-row items-stretch w-full bg-white">
+    <div className="min-h-[calc(100vh-65px)] flex-1 flex flex-col md:flex-row items-stretch w-full bg-white animate-fadeIn">
 
-      {/* ═══ LEFT BRANDING PANEL (Emerald & Teal Medical SaaS - Edge to Edge) ═══ */}
-      <div className="hidden md:flex flex-col justify-between w-[440px] lg:w-[480px] flex-shrink-0 bg-gradient-to-br from-slate-900 via-emerald-950/40 to-slate-900 border-r border-slate-800/80 p-10 lg:p-14 relative overflow-hidden">
-        <div className="absolute top-0 left-0 w-80 h-80 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <div className="absolute bottom-0 right-0 w-80 h-80 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+      {/* Left Branding Panel */}
+      <div className="on-dark hidden md:flex flex-col justify-between w-[420px] lg:w-[480px] flex-shrink-0 bg-gradient-to-br from-emerald-700 via-teal-800 to-emerald-950 text-white p-10 lg:p-14 relative overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-24 -right-24 w-80 h-80 bg-teal-400/20 rounded-full blur-3xl pointer-events-none"></div>
 
-        {/* Logo + Brand */}
         <div className="relative z-10">
           <div className="flex items-center gap-3.5 mb-10">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center backdrop-blur-sm shadow-lg">
               <Building2 className="w-6 h-6 text-white" />
             </div>
             <div>
-              <span className="text-white font-extrabold text-xl font-outfit tracking-tight block">CarePulse OP</span>
-              <span className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Hospital Desk</span>
+              <span className="text-white font-extrabold text-xl font-outfit tracking-tight block leading-none">CarePulse OP</span>
+              <span className="text-[10px] font-bold text-emerald-200 uppercase tracking-widest mt-1 block">Hospital Desk</span>
             </div>
           </div>
 
-          <h2 className="text-3xl lg:text-4xl font-extrabold text-white leading-tight mb-3 font-outfit">
-            Manage OP Queues<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">& Doctors Easily.</span>
+          <h2 className="text-3xl lg:text-4xl font-extrabold text-white leading-[1.15] mb-3 font-outfit">
+            Manage OP Queues
+            <br />
+            <span className="text-emerald-200">& Staff Seamlessly.</span>
           </h2>
-          <p className="text-slate-300 text-xs lg:text-sm leading-relaxed">
-            Accept online OP bookings, configure doctor consultation slots, track daily collections, and issue digital prescriptions.
+          <p className="text-emerald-100/90 text-sm leading-relaxed">
+            Coordinate real-time appointments, manage doctor schedules and licenses, track daily collections, and export clinical reports.
           </p>
         </div>
 
-        {/* Highlights */}
-        <div className="space-y-4 my-8 relative z-10">
+        <div className="space-y-3 my-8 relative z-10">
           {[
-            { icon: '👨‍⚕️', title: 'Manage Doctors & Slots', desc: 'Add verified doctors with medical licenses' },
-            { icon: '📋', title: 'Real-Time OP Queue', desc: 'Live token counter and queue caller' },
-            { icon: '📄', title: 'Digital Prescriptions', desc: 'Attach consultation notes to patient records' },
-            { icon: '📊', title: 'Revenue & Reports', desc: 'Instant daily OP collection summaries' },
-          ].map((f, i) => (
-            <div key={i} className="flex items-start gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80 backdrop-blur-sm">
-              <span className="text-lg shrink-0 mt-0.5">{f.icon}</span>
+            { Icon: Stethoscope, title: 'Manage Doctors & Schedules', desc: 'Configure slots, fees & verified medical licenses' },
+            { Icon: ClipboardList, title: 'Real-Time OP Queue Desk', desc: 'Date-filtered patient tokens with live updates' },
+            { Icon: FileText, title: 'Digital Prescriptions & Records', desc: 'Keep patient visits organized and accessible' },
+            { Icon: BarChart3, title: 'Revenue & CSV/PDF Reports', desc: 'Instant daily collection analytics and exports' },
+          ].map(({ Icon, title, desc }, i) => (
+            <div key={i} className="flex items-start gap-3.5 bg-white/10 p-3.5 rounded-2xl border border-white/15 backdrop-blur-sm">
+              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                <Icon className="w-4 h-4 text-emerald-100" />
+              </div>
               <div>
-                <p className="text-white font-bold text-xs">{f.title}</p>
-                <p className="text-slate-400 text-[11px] font-medium">{f.desc}</p>
+                <p className="text-white font-bold text-xs">{title}</p>
+                <p className="text-emerald-100/80 text-[11px] mt-0.5">{desc}</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="text-[11px] text-slate-400 border-t border-slate-800/80 pt-4 relative z-10 flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>CEA Compliant · Encrypted Hospital Desk Management</span>
+        <div className="text-[11px] text-emerald-100/85 border-t border-white/15 pt-4 relative z-10 flex items-center gap-2">
+          <ShieldCheck className="w-4 h-4 text-emerald-200 shrink-0" />
+          <span>CEA Compliant · Encrypted Hospital Operations</span>
         </div>
       </div>
 
-      {/* ═══ RIGHT LOGIN FORM PANEL (Spacious Edge to Edge) ═══ */}
-      <div className="flex-1 flex flex-col justify-center items-center p-6 sm:p-12 lg:p-16 bg-slate-950/80 relative">
-        <div className="w-full max-w-md lg:max-w-lg space-y-6">
+      {/* Right Login Form Panel */}
+      <div className="flex-1 flex flex-col justify-center items-center p-5 sm:p-10 lg:p-16 bg-slate-50/50 relative">
+        <div className="w-full max-w-md space-y-6 bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 shadow-[0_8px_30px_-12px_rgba(15,23,42,0.08)]">
 
-          {/* Top Back Navigation & Register Switch */}
-          <div className="flex items-center justify-between">
+          {/* Top Navigation */}
+          <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={handleBack}
-              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white cursor-pointer font-semibold transition-colors"
+              className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 cursor-pointer font-semibold transition-colors"
             >
-              <ArrowLeft className="w-4 h-4" /> Back to Portal Choice
+              <ArrowLeft className="w-4 h-4" /> Back
             </button>
 
             {onGoToRegister && (
               <button
                 type="button"
                 onClick={onGoToRegister}
-                className="text-xs font-bold text-emerald-400 hover:text-emerald-300 hover:underline cursor-pointer"
+                className="text-xs font-bold text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer"
               >
-                Register Hospital Desk →
+                Register Hospital →
               </button>
             )}
           </div>
 
-          {/* Title */}
-          <div className="space-y-2">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-3 text-emerald-400 shadow-md">
-              <Building2 className="w-6 h-6" />
+          {/* Heading */}
+          <div className="space-y-1.5">
+            <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-2 text-emerald-700">
+              <Building2 className="w-5 h-5" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-outfit">Hospital Desk Login</h2>
-            <p className="text-xs sm:text-sm text-slate-400">OP Consultation Desk & Reception Management Portal</p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">Hospital Desk Sign In</h2>
+            <p className="text-xs sm:text-sm text-slate-500">Reception & OP consultation management portal.</p>
           </div>
+
+          {formError && (
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+              <span>{formError}</span>
+            </div>
+          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs text-slate-300 font-semibold">Hospital Official Phone (10 Digits)</label>
-                {phone.length === 10 && /^[6-9]\d{9}$/.test(phone) ? (
-                  <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Valid Mobile Number
+                <label className="text-xs text-slate-700 font-semibold">Official Phone Number</label>
+                {isPhoneValid ? (
+                  <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Valid number
                   </span>
-                ) : phone.length > 0 && !/^[6-9]/.test(phone) ? (
-                  <span className="text-[10px] text-rose-400 font-bold">
-                    ⚠️ Must start with 6, 7, 8, or 9
-                  </span>
+                ) : isPhoneInvalidStart ? (
+                  <span className="text-[11px] text-rose-700 font-semibold">Must start with 6–9</span>
                 ) : phone.length > 0 ? (
-                  <span className="text-[10px] text-emerald-400 font-mono">
-                    {phone.length}/10 digits
-                  </span>
+                  <span className="text-[11px] text-slate-500 font-mono tabular-nums">{phone.length}/10</span>
                 ) : null}
               </div>
 
               <div className="relative flex items-center">
-                <div className="absolute left-3.5 flex items-center gap-1 text-slate-400 font-bold text-xs select-none pointer-events-none border-r border-slate-700 pr-2.5">
-                  <span>🇮🇳</span>
-                  <span className="font-mono text-slate-300">+91</span>
+                <div className="absolute left-3.5 flex items-center gap-1.5 text-slate-600 font-semibold text-xs select-none pointer-events-none border-r border-slate-200 pr-2.5">
+                  <span className="font-mono text-slate-700">+91</span>
                 </div>
                 <input
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="Enter Hospital 10-Digit Phone Number"
+                  placeholder="9123456789"
                   value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, '').slice(0, 10))}
-                  className={`w-full bg-slate-900/90 border rounded-xl pl-20 pr-4 py-3.5 text-sm text-white font-mono tracking-wider outline-none transition-colors ${
-                    phone.length === 10 && /^[6-9]\d{9}$/.test(phone)
-                      ? 'border-emerald-500/80 focus:border-emerald-400 ring-2 ring-emerald-500/20'
-                      : phone.length > 0 && !/^[6-9]/.test(phone)
-                      ? 'border-rose-500/80 focus:border-rose-400 ring-2 ring-rose-500/20'
-                      : 'border-slate-800 focus:border-emerald-500/60'
-                  }`}
+                  onChange={(e) => {
+                    setFormError('');
+                    setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                  }}
+                  className="w-full bg-white border border-slate-300 rounded-xl pl-16 pr-4 py-3 text-sm text-slate-900 font-mono tracking-wider outline-none transition-all"
                   required
                 />
               </div>
@@ -172,37 +183,44 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs text-slate-300 font-semibold">Hospital Desk Password</label>
+                <label className="text-xs text-slate-700 font-semibold">Password</label>
                 <button
                   type="button"
                   onClick={() => setShowForgotPassword(true)}
-                  className="text-xs text-emerald-400 hover:text-emerald-300 hover:underline cursor-pointer font-medium"
+                  className="text-xs text-emerald-700 hover:text-emerald-900 hover:underline cursor-pointer font-semibold"
                 >
-                  Forgot Password?
+                  Forgot password?
                 </button>
               </div>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-500 absolute left-3.5 top-4" />
+                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  type="password"
-                  placeholder="Enter Hospital Desk Password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter hospital desk password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-slate-900/90 border border-slate-800 focus:border-emerald-500/60 rounded-xl pl-10 pr-4 py-3.5 text-sm text-white outline-none transition-colors"
+                  className="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-11 py-3 text-sm text-slate-900 outline-none transition-all"
                   required
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(s => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
               </div>
             </div>
 
             <button
               type="submit"
-              className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 active:scale-[0.98] transition-transform cursor-pointer mt-2"
+              className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
             >
-              Login to Hospital Control Portal <ArrowRight className="w-4 h-4" />
+              Sign In to Hospital Desk <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
-          {/* Forgot Password Modal */}
           <ForgotPasswordModal
             isOpen={showForgotPassword}
             onClose={() => setShowForgotPassword(false)}
@@ -213,14 +231,14 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
             }}
           />
 
-          {/* ⚡ Demo Autofill & 1-Click Instant Login Box */}
-          <div className="pt-4 border-t border-slate-800/80">
-            <div className="bg-emerald-950/40 p-4 rounded-2xl border border-emerald-500/30 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-lg">
-              <div className="text-left w-full sm:w-auto">
-                <span className="text-xs text-emerald-300 font-bold flex items-center gap-1.5">
-                  <KeyRound className="w-3.5 h-3.5 text-emerald-400" /> Hospital Desk Demo Access
+          {/* Demo Access Card */}
+          <div className="pt-4 border-t border-slate-100">
+            <div className="bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-left">
+                <span className="text-xs text-emerald-900 font-bold flex items-center gap-1.5">
+                  <KeyRound className="w-3.5 h-3.5 text-emerald-700" /> Demo Hospital Desk
                 </span>
-                <span className="text-[11px] text-slate-400 font-mono block mt-0.5">
+                <span className="text-[11px] text-emerald-800/80 font-mono block mt-0.5 tabular-nums">
                   +91 9123456789 · hospital123
                 </span>
               </div>
@@ -229,18 +247,16 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
                 <button
                   type="button"
                   onClick={() => handleFillDemo(false)}
-                  className="flex-1 sm:flex-none px-3.5 py-2 bg-slate-900 hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700 rounded-xl text-xs font-semibold cursor-pointer transition-all active:scale-95"
-                  title="Fill phone and password into form"
+                  className="flex-1 sm:flex-none px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold cursor-pointer transition-all inline-flex items-center justify-center gap-1"
                 >
-                  📝 Fill Form
+                  <FileEdit className="w-3.5 h-3.5" /> Fill
                 </button>
                 <button
                   type="button"
                   onClick={() => handleFillDemo(true)}
-                  className="flex-1 sm:flex-none px-4 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white rounded-xl text-xs font-bold shadow-md cursor-pointer transition-all active:scale-95 flex items-center justify-center gap-1"
-                  title="Autofill and directly sign in"
+                  className="flex-1 sm:flex-none px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1"
                 >
-                  ⚡ Instant Login
+                  <Zap className="w-3.5 h-3.5" /> Try Demo
                 </button>
               </div>
             </div>

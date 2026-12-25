@@ -174,74 +174,74 @@ export default function AdminPortal() {
     <div className="space-y-6 pb-20">
 
       {/* Navigation Sub-Bar */}
-      <div className="glass-panel p-2 rounded-2xl border border-slate-800 flex items-center justify-between overflow-x-auto">
+      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2 overflow-x-auto">
         <div className="flex items-center gap-1 min-w-max">
           <button
             onClick={() => setActiveTab('DASHBOARD')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all ${
-              activeTab === 'DASHBOARD' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'DASHBOARD' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            Admin Dashboard
+            <Activity className="w-3.5 h-3.5" /> Overview
           </button>
           <button
             onClick={() => setActiveTab('USERS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'USERS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'USERS' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Users className="w-3.5 h-3.5" /> User Mgmt ({totalUsers})
+            <Users className="w-3.5 h-3.5" /> Users ({totalUsers})
           </button>
           <button
             onClick={() => setActiveTab('HOSPITALS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all relative ${
-              activeTab === 'HOSPITALS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all relative cursor-pointer ${
+              activeTab === 'HOSPITALS' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Building2 className="w-3.5 h-3.5" /> Hospital Mgmt ({totalHospitals})
+            <Building2 className="w-3.5 h-3.5" /> Hospitals ({totalHospitals})
             {pendingHospitalsCount > 0 && (
-              <span className="bg-amber-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">
-                {pendingHospitalsCount} PENDING
+              <span className="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+                {pendingHospitalsCount} pending
               </span>
             )}
           </button>
           <button
             onClick={() => setActiveTab('DOCTORS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'DOCTORS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'DOCTORS' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Stethoscope className="w-3.5 h-3.5" /> Doctor Mgmt ({totalDoctors})
+            <Stethoscope className="w-3.5 h-3.5" /> Doctors ({totalDoctors})
           </button>
           <button
             onClick={() => setActiveTab('BOOKINGS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'BOOKINGS' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'BOOKINGS' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Calendar className="w-3.5 h-3.5" /> All OP Bookings ({totalBookings})
+            <Calendar className="w-3.5 h-3.5" /> Bookings ({totalBookings})
           </button>
           <button
             onClick={() => setActiveTab('CONTROLS')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'CONTROLS' ? 'bg-gradient-to-r from-amber-500 to-rose-600 text-white shadow-lg shadow-amber-500/25' : 'text-amber-400 hover:text-amber-300'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'CONTROLS' ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-sm' : 'text-amber-700 hover:text-amber-900 hover:bg-amber-50'
             }`}
           >
-            <ShieldCheck className="w-3.5 h-3.5" /> Master Controls 🛡️
+            <ShieldCheck className="w-3.5 h-3.5" /> Controls & Security
           </button>
           <button
             onClick={() => setActiveTab('DISPATCHER')}
-            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'DISPATCHER' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'DISPATCHER' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <MessageCircle className="w-3.5 h-3.5 text-emerald-400" /> WhatsApp Logs
+            <MessageCircle className="w-3.5 h-3.5" /> WhatsApp Logs
           </button>
         </div>
 
         <button
           onClick={logout}
-          className="px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl flex items-center gap-1 cursor-pointer"
+          className="px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" /> Logout
         </button>
@@ -249,10 +249,10 @@ export default function AdminPortal() {
 
       {/* Live Broadcast Banner (If active) */}
       {announcementText && (
-        <div className="bg-gradient-to-r from-amber-500/20 via-rose-500/20 to-amber-500/20 border border-amber-500/40 p-3.5 rounded-2xl flex items-center justify-between text-xs text-amber-200 shadow-lg">
+        <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex items-center justify-between gap-3 text-xs text-amber-900 shadow-sm">
           <span className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
-            <strong>📢 ACTIVE PLATFORM BROADCAST:</strong> {announcementText}
+            <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0"></span>
+            <strong className="uppercase tracking-wider text-[10px]">Active Broadcast:</strong> {announcementText}
           </span>
           <button
             onClick={() => {
@@ -260,9 +260,9 @@ export default function AdminPortal() {
               setAnnouncementText('');
               alert('Broadcast message cleared!');
             }}
-            className="text-amber-400 hover:text-white underline font-bold text-[11px] cursor-pointer"
+            className="text-amber-800 hover:text-amber-950 underline font-semibold text-[11px] cursor-pointer shrink-0"
           >
-            Clear Broadcast ✕
+            Clear
           </button>
         </div>
       )}
@@ -270,35 +270,62 @@ export default function AdminPortal() {
       {/* --- DASHBOARD --- */}
       {activeTab === 'DASHBOARD' && (
         <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-3xl border border-indigo-500/30 flex items-center justify-between">
+          <div className="on-dark bg-gradient-to-br from-indigo-700 via-indigo-800 to-slate-900 p-6 sm:p-7 rounded-3xl flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-lg shadow-indigo-900/10">
             <div>
-              <h2 className="text-2xl font-extrabold text-white font-outfit">Super Admin Control Center</h2>
-              <p className="text-xs text-slate-400">Master Control Portal. Only Super Admin has access to these logs.</p>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-indigo-200 bg-white/10 border border-white/20 px-2.5 py-0.5 rounded-full mb-2">
+                <ShieldCheck className="w-3 h-3" /> Super Admin Console
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-outfit tracking-tight">Platform Overview</h2>
+              <p className="text-xs sm:text-sm text-indigo-100/85 mt-1">Centralized oversight of users, hospitals, licensed doctors, OP bookings & security logs.</p>
             </div>
-            <div className="bg-emerald-500/10 border border-emerald-500/30 px-3 py-1.5 rounded-xl text-xs text-emerald-300 font-bold flex items-center gap-1.5">
-              <MessageCircle className="w-4 h-4 text-emerald-400" /> Admin Phone: +91 {ADMIN_PHONE_NUMBER}
+            <div className="bg-white/10 border border-white/20 backdrop-blur-sm px-4 py-2.5 rounded-2xl text-xs text-white font-semibold flex items-center gap-2 shrink-0">
+              <MessageCircle className="w-4 h-4 text-emerald-300" />
+              <span className="tabular-nums">Admin Line: +91 {ADMIN_PHONE_NUMBER}</span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Registered Users</span>
-              <span className="text-2xl font-extrabold text-indigo-400 font-outfit">{totalUsers}</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Registered Users</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{totalUsers}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">
+                <Users className="w-5 h-5" />
+              </div>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Hospitals</span>
-              <span className="text-2xl font-extrabold text-emerald-400 font-outfit">{totalHospitals}</span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Hospitals</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{totalHospitals}</span>
+                {pendingHospitalsCount > 0 && (
+                  <span className="text-[11px] font-semibold text-amber-700 mt-1 block">{pendingHospitalsCount} awaiting review</span>
+                )}
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
+                <Building2 className="w-5 h-5" />
+              </div>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Doctors</span>
-              <span className="text-2xl font-extrabold text-cyan-400 font-outfit">{totalDoctors}</span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Verified Doctors</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{totalDoctors}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-700">
+                <Stethoscope className="w-5 h-5" />
+              </div>
             </div>
 
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total System OP Bookings</span>
-              <span className="text-2xl font-extrabold text-amber-400 font-outfit">{totalBookings}</span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">OP Bookings</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{totalBookings}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
+                <Calendar className="w-5 h-5" />
+              </div>
             </div>
           </div>
         </div>

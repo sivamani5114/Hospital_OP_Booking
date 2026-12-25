@@ -63,7 +63,7 @@ function MainApp() {
         {!currentUser ? (
           <div className="flex-1 flex flex-col w-full">
             {authView === 'PORTAL_SELECT' && (
-              <main className="w-full px-2 sm:px-4 md:px-6 lg:px-8 py-4 sm:py-6 w-full flex-1 flex items-center justify-center">
+              <main className="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 flex items-center justify-center">
                 <PortalSelection onSelectPortal={(view) => setAuthView(view)} />
               </main>
             )}
@@ -118,7 +118,7 @@ function MainApp() {
             )}
           </div>
         ) : (
-          <main className="w-full px-2 sm:px-4 md:px-6 lg:px-8 py-3 sm:py-5 w-full flex-1">
+          <main className="w-full px-3 sm:px-5 md:px-6 lg:px-8 py-4 sm:py-6 flex-1 animate-fadeIn">
             {currentUser.role === 'USER' && <UserPortal />}
             {currentUser.role === 'HOSPITAL' && <HospitalPortal />}
             {currentUser.role === 'ADMIN' && <AdminPortal />}
@@ -130,11 +130,20 @@ function MainApp() {
       </div>
 
       {authView === 'PORTAL_SELECT' && (
-        <footer className="border-t border-slate-200 bg-white py-3.5 text-center text-xs text-slate-500 w-full">
-          <div className="w-full px-4 sm:px-6 md:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <p>© 2026 CarePulse Hospital OP Booking System. All rights reserved.</p>
+        <footer className="border-t border-slate-200 bg-white/90 backdrop-blur-sm py-4 text-xs text-slate-500 w-full">
+          <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="font-semibold text-slate-700">© 2026 CarePulse OP</span>
+              <span className="text-slate-300">•</span>
+              <span>Enterprise Hospital OP Booking Platform</span>
+            </div>
             <div className="flex items-center gap-3 text-slate-600 font-medium">
-              <span>Patient App</span> • <span>Hospital App</span> • <span>Super Admin App</span>
+              <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                All Systems Operational
+              </span>
+              <span className="hidden md:inline text-slate-400">|</span>
+              <span className="hidden md:inline text-slate-500">v2.4</span>
             </div>
           </div>
         </footer>

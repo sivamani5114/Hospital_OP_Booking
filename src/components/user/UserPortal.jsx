@@ -398,29 +398,29 @@ export default function UserPortal() {
         <div className="space-y-6">
           
           {/* Hero Banner */}
-          <div className="bg-gradient-to-br from-cyan-600 to-blue-700 p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-xl">
-            <div className="absolute top-0 right-0 w-72 h-72 bg-white/10 rounded-full blur-3xl -z-0"></div>
+          <div className="on-dark bg-gradient-to-br from-cyan-600 via-cyan-700 to-blue-800 p-6 sm:p-8 rounded-3xl relative overflow-hidden shadow-lg shadow-cyan-900/10">
+            <div className="absolute -top-16 -right-16 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
             <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-2xl lg:text-3xl font-extrabold text-white font-outfit">
-                  Welcome back, <span className="text-cyan-200">{currentUser?.fullName}</span> 👋
+                <h2 className="text-2xl lg:text-3xl font-extrabold text-white font-outfit tracking-tight">
+                  Welcome back, <span className="text-cyan-200">{currentUser?.fullName}</span>
                 </h2>
-                <p className="text-xs text-cyan-100 mt-1 max-w-xl">
-                  Search verified hospitals & specialist doctors, book instant OP tokens, and avoid long waiting queues.
+                <p className="text-xs sm:text-sm text-cyan-100/90 mt-1 max-w-xl">
+                  Search verified hospitals & specialist doctors, book instant OP tokens, and skip physical waiting queues.
                 </p>
               </div>
 
-              {/* 🚨 Emergency ER 24/7 Helpline Card */}
+              {/* Emergency ER 24/7 Helpline Card */}
               <a
                 href="tel:108"
-                className="bg-white/20 hover:bg-white/30 border border-white/30 text-white p-3 rounded-2xl flex items-center gap-3 shrink-0 transition-all shadow-lg group"
+                className="bg-white/15 hover:bg-white/25 border border-white/25 text-white px-4 py-3 rounded-2xl flex items-center gap-3 shrink-0 transition-all shadow-md backdrop-blur-sm group"
               >
-                <div className="p-2 bg-rose-500 text-white rounded-xl group-hover:scale-110 transition-transform animate-pulse">
-                  🚨
+                <div className="p-2.5 bg-rose-500 text-white rounded-xl group-hover:scale-105 transition-transform shadow-sm">
+                  <PhoneCall className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-200 block">Emergency 24/7</span>
-                  <span className="text-sm font-extrabold text-white">Call 108 / OPD ER</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-100 block">Emergency 24/7</span>
+                  <span className="text-sm font-extrabold text-white tabular-nums">Call 108 / OPD ER</span>
                 </div>
               </a>
             </div>
@@ -432,12 +432,12 @@ export default function UserPortal() {
                 placeholder="Search Doctor, Hospital, or Area..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-cyan-500"
+                className="bg-white border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none shadow-sm"
               />
               <select
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
-                className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-cyan-500 cursor-pointer"
+                className="bg-white border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-900 focus:outline-none cursor-pointer shadow-sm"
               >
                 <option value="">All Cities ({getCombinedCities(hospitals).length} Cities)</option>
                 {getCombinedCities(hospitals).map(city => (
@@ -446,7 +446,7 @@ export default function UserPortal() {
               </select>
               <button
                 onClick={() => setActiveTab('SEARCH')}
-                className="bg-gradient-to-r from-cyan-500 to-blue-600 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-500/20"
+                className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer"
               >
                 <Search className="w-4 h-4" /> Search Doctor & Book OP
               </button>

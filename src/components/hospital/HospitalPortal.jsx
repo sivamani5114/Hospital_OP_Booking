@@ -142,65 +142,54 @@ export default function HospitalPortal() {
   return (
     <div className="space-y-6 pb-20">
 
-      {/* Warning Banner */}
-      {hospital.status === 'PENDING' && (
-        <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-center justify-between text-xs text-amber-300">
-          <span className="flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-amber-400" />
-            Hospital Registration is <strong>PENDING ADMIN APPROVAL</strong>. Patients will see your hospital once Admin approves it.
-          </span>
-          <span className="bg-amber-500/20 px-2.5 py-1 rounded-full font-bold">Pending Review</span>
-        </div>
-      )}
-
       {/* Navigation Sub-Bar */}
-      <div className="glass-panel p-2 rounded-2xl border border-slate-800 flex items-center justify-between overflow-x-auto">
+      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between gap-2 overflow-x-auto">
         <div className="flex items-center gap-1 min-w-max">
           <button
             onClick={() => setActiveTab('DASHBOARD')}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'DASHBOARD' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'DASHBOARD' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            Dashboard
+            <BarChart3 className="w-3.5 h-3.5" /> Dashboard
           </button>
           <button
             onClick={() => setActiveTab('BOOKINGS')}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'BOOKINGS' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'BOOKINGS' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Calendar className="w-3.5 h-3.5" /> Appointments ({hospitalBookings.length})
           </button>
           <button
             onClick={() => setActiveTab('DOCTORS')}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'DOCTORS' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'DOCTORS' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
             <Stethoscope className="w-3.5 h-3.5" /> Doctors ({hospitalDoctors.length})
           </button>
           <button
             onClick={() => setActiveTab('PROFILE')}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'PROFILE' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'PROFILE' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <Building2 className="w-3.5 h-3.5" /> Hospital Profile & Settings
+            <Building2 className="w-3.5 h-3.5" /> Profile & Settings
           </button>
           <button
             onClick={() => setActiveTab('REPORTS')}
-            className={`px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all ${
-              activeTab === 'REPORTS' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer ${
+              activeTab === 'REPORTS' ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
             }`}
           >
-            <BarChart3 className="w-3.5 h-3.5" /> Payments & Reports
+            <FileSpreadsheet className="w-3.5 h-3.5" /> Payments & Reports
           </button>
         </div>
 
         <button
           onClick={logout}
-          className="px-3 py-2 text-xs font-semibold text-rose-400 hover:bg-rose-500/10 rounded-xl flex items-center gap-1"
+          className="px-3 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 border border-rose-200 rounded-xl flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
         >
           <LogOut className="w-3.5 h-3.5" /> Logout
         </button>
@@ -208,25 +197,25 @@ export default function HospitalPortal() {
 
       {/* --- ADMIN APPROVAL / REJECTION WARNING BANNERS --- */}
       {hospital.status === 'PENDING' && (
-        <div className="bg-amber-500/10 border border-amber-500/30 p-4 rounded-2xl flex items-center justify-between text-xs text-amber-300">
-          <div className="flex items-center gap-2 font-bold">
-            <Clock className="w-5 h-5 text-amber-400 animate-spin" />
-            <span>Hospital Approval Pending: Your registration documents are under review by Super Admin. Public OP booking will activate after Admin approval.</span>
+        <div className="bg-amber-50 border border-amber-200 p-4 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-amber-900 shadow-sm">
+          <div className="flex items-center gap-2.5 font-semibold">
+            <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+            <span>Hospital Approval Pending: Your registration documents are under Super Admin review. Public OP booking activates after approval.</span>
           </div>
-          <span className="bg-amber-500/20 px-3 py-1 rounded-xl text-[10px] font-extrabold uppercase tracking-wider">UNDER REVIEW</span>
+          <span className="bg-amber-100 border border-amber-300 text-amber-800 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shrink-0 w-fit">Under Review</span>
         </div>
       )}
 
       {hospital.status === 'REJECTED' && (
-        <div className="bg-rose-500/10 border border-rose-500/30 p-4 rounded-2xl space-y-1 text-xs text-rose-300">
+        <div className="bg-rose-50 border border-rose-200 p-4 rounded-2xl space-y-1 text-xs text-rose-900 shadow-sm">
           <div className="flex items-center justify-between font-bold">
-            <span className="flex items-center gap-2 text-rose-400">
-              <ShieldAlert className="w-5 h-5 text-rose-500" /> Hospital Approval Rejected by Super Admin
+            <span className="flex items-center gap-2 text-rose-800">
+              <ShieldAlert className="w-4 h-4 text-rose-600" /> Hospital Approval Rejected by Super Admin
             </span>
-            <span className="bg-rose-500/20 px-3 py-1 rounded-xl text-[10px] font-extrabold uppercase tracking-wider">REJECTED</span>
+            <span className="bg-rose-100 border border-rose-300 text-rose-800 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider">Rejected</span>
           </div>
-          <p className="text-slate-300 pl-7">
-            <strong>Reason for Rejection:</strong> {hospital.rejectionReason || 'Uploaded hospital registration certificates or license documents failed verification criteria.'}
+          <p className="text-rose-800/90 pl-6">
+            <strong>Reason:</strong> {hospital.rejectionReason || 'Uploaded hospital registration certificates or license documents failed verification criteria.'}
           </p>
         </div>
       )}
@@ -234,12 +223,15 @@ export default function HospitalPortal() {
       {/* --- DASHBOARD --- */}
       {activeTab === 'DASHBOARD' && (
         <div className="space-y-6">
-          <div className="glass-panel p-6 rounded-3xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="on-dark bg-gradient-to-br from-emerald-700 via-teal-700 to-emerald-900 p-6 sm:p-7 rounded-3xl flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-lg shadow-emerald-900/10">
             <div>
-              <h2 className="text-2xl font-extrabold text-white font-outfit">{hospital.hospitalName} Dashboard</h2>
-              <p className="text-xs text-slate-400">{hospital.address}, {hospital.city} • Contact: {hospital.phone}</p>
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest text-emerald-100 bg-white/10 border border-white/20 px-2.5 py-0.5 rounded-full mb-2">
+                <Building2 className="w-3 h-3" /> Hospital Operations Desk
+              </span>
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-white font-outfit tracking-tight">{hospital.hospitalName}</h2>
+              <p className="text-xs sm:text-sm text-emerald-100/90 mt-1">{hospital.address}, {hospital.city} • Contact: {hospital.phone}</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={async () => {
                   const res = hospital.verificationData || await autoVerifyHospitalCertificate({
@@ -250,38 +242,60 @@ export default function HospitalPortal() {
                   });
                   setCertModalConfig({ isOpen: true, data: res, type: 'HOSPITAL' });
                 }}
-                className="px-3.5 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow"
+                className="px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-400" /> Govt Verified Certificate 🛡️
+                <ShieldCheck className="w-4 h-4 text-emerald-200" /> Verified Certificate
               </button>
-              <span className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-                hospital.status === 'APPROVED' ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30' : 'bg-amber-500/10 text-amber-400 border border-amber-500/30'
+              <span className={`px-3 py-2 rounded-xl text-xs font-bold border ${
+                hospital.status === 'APPROVED'
+                  ? 'bg-emerald-500/30 text-white border-emerald-300/40'
+                  : 'bg-amber-400/25 text-amber-100 border-amber-300/40'
               }`}>
-                Status: {hospital.status}
+                {hospital.status}
               </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Hospital Doctors</span>
-              <span className="text-2xl font-extrabold text-emerald-400 font-outfit">{hospitalDoctors.length}</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Hospital Doctors</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{hospitalDoctors.length}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700">
+                <Stethoscope className="w-5 h-5" />
+              </div>
             </div>
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total OP Bookings</span>
-              <span className="text-2xl font-extrabold text-cyan-400 font-outfit">{hospitalBookings.length}</span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">OP Bookings</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">{hospitalBookings.length}</span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-cyan-50 border border-cyan-200 text-cyan-700">
+                <Calendar className="w-5 h-5" />
+              </div>
             </div>
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Completed Consultations</span>
-              <span className="text-2xl font-extrabold text-indigo-400 font-outfit">
-                {hospitalBookings.filter(b => b.status === 'Completed').length}
-              </span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Completed Visits</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">
+                  {hospitalBookings.filter(b => b.status === 'Completed').length}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700">
+                <CheckCircle2 className="w-5 h-5" />
+              </div>
             </div>
-            <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800">
-              <span className="text-xs text-slate-400 block">Total Revenue</span>
-              <span className="text-2xl font-extrabold text-amber-400 font-outfit">
-                ₹{hospitalBookings.reduce((sum, b) => sum + (b.status !== 'Cancelled' ? b.opFee : 0), 0)}
-              </span>
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-shadow flex items-start justify-between gap-3">
+              <div>
+                <span className="text-xs font-semibold text-slate-500 block">Total Revenue</span>
+                <span className="text-3xl font-extrabold text-slate-900 font-outfit tabular-nums mt-1 block">
+                  ₹{hospitalBookings.reduce((sum, b) => sum + (b.status !== 'Cancelled' ? b.opFee : 0), 0).toLocaleString('en-IN')}
+                </span>
+              </div>
+              <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700">
+                <BarChart3 className="w-5 h-5" />
+              </div>
             </div>
           </div>
         </div>

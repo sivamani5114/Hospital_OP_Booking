@@ -4,78 +4,151 @@
 
 @layer base {
   html, body, #root {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    min-height: 100vh !important;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
   }
 
   * {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
   }
 
   body {
-    @apply bg-slate-50 text-slate-900 font-outfit antialiased selection:bg-cyan-500 selection:text-white min-h-screen;
+    @apply bg-slate-50 text-slate-900 font-jakarta antialiased selection:bg-cyan-500 selection:text-white min-h-screen;
     background-color: #f8fafc;
-    background-image: 
-      radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.05) 0px, transparent 50%),
+    background-image:
+      radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.06) 0px, transparent 50%),
       radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.05) 0px, transparent 50%),
-      radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.05) 0px, transparent 50%);
+      radial-gradient(at 50% 100%, rgba(99, 102, 241, 0.04) 0px, transparent 50%);
     background-attachment: fixed;
     color: #0f172a;
   }
 }
 
 /* ═══════════════════════════════════════════════════════════════════ */
-/* ═══ CRISP WHITE MEDICAL THEME & HIGH-CONTRAST BLACK TYPOGRAPHY ═══ */
+/* ═══ ENTERPRISE WHITE MEDICAL DESIGN SYSTEM & ACCESSIBLE CONTRAST ═══ */
 /* ═══════════════════════════════════════════════════════════════════ */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-toastIn {
+  animation: toastIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
 
 /* Panels and Cards */
 .glass-panel {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -6px rgba(15, 23, 42, 0.05) !important;
   color: #0f172a !important;
 }
 
 .glass-card {
   background: #ffffff !important;
   border: 1px solid #e2e8f0 !important;
-  box-shadow: 0 2px 10px -2px rgba(0, 0, 0, 0.04) !important;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03), 0 4px 12px -4px rgba(15, 23, 42, 0.05) !important;
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1) !important;
   color: #0f172a !important;
 }
 
 .glass-card:hover {
   background: #ffffff !important;
-  border-color: rgba(6, 182, 212, 0.6) !important;
+  border-color: rgba(8, 145, 178, 0.45) !important;
   transform: translateY(-2px);
-  box-shadow: 0 10px 25px -5px rgba(6, 182, 212, 0.12) !important;
+  box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.09), 0 4px 10px -4px rgba(8, 145, 178, 0.1) !important;
 }
 
-/* Containers Converted from Dark Classes to Clean White/Light */
-[class*="bg-slate-950"],
-[class*="bg-slate-900"] {
+/* Legacy Dark Container Overrides → Clean White / Subtle Slate Surfaces */
+[class*="bg-slate-950"]:not(.on-dark):not(.on-dark *),
+[class*="bg-slate-900"]:not(.on-dark):not(.on-dark *) {
   background-color: #ffffff !important;
   border-color: #e2e8f0 !important;
   color: #0f172a !important;
 }
 
-[class*="bg-slate-800"] {
-  background-color: #f8fafc !important;
+[class*="bg-slate-800"]:not(.on-dark):not(.on-dark *) {
+  background-color: #f1f5f9 !important;
   border-color: #cbd5e1 !important;
   color: #0f172a !important;
 }
 
-[class*="border-slate-800"],
-[class*="border-slate-700"] {
+[class*="border-slate-800"]:not(.on-dark):not(.on-dark *),
+[class*="border-slate-700"]:not(.on-dark):not(.on-dark *) {
   border-color: #e2e8f0 !important;
 }
 
-/* Typography Hierarchy (Clean Normal Black / Slate 900) */
-h1, h2, h3, h4, h5, h6 {
+/* Clean table row hover & divider on white theme */
+tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+tbody.divide-y > tr + tr {
+  border-color: #e2e8f0 !important;
+}
+
+/* Soft tinted pill containers converted from dark-950 tints */
+[class*="bg-cyan-950"]:not(.on-dark):not(.on-dark *) {
+  background-color: #ecfeff !important;
+  border-color: #a5f3fc !important;
+  color: #0e7490 !important;
+}
+
+[class*="bg-emerald-950"]:not(.on-dark):not(.on-dark *) {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+  color: #047857 !important;
+}
+
+[class*="bg-indigo-950"]:not(.on-dark):not(.on-dark *) {
+  background-color: #eef2ff !important;
+  border-color: #c7d2fe !important;
+  color: #4338ca !important;
+}
+
+[class*="bg-rose-950"]:not(.on-dark):not(.on-dark *) {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #be123c !important;
+}
+
+/* Typography Hierarchy (Respects .on-dark hero & brand surfaces) */
+h1:not(.on-dark):not(.on-dark *),
+h2:not(.on-dark):not(.on-dark *),
+h3:not(.on-dark):not(.on-dark *),
+h4:not(.on-dark):not(.on-dark *),
+h5:not(.on-dark):not(.on-dark *),
+h6:not(.on-dark):not(.on-dark *) {
   color: #0f172a !important;
   letter-spacing: -0.02em;
 }
@@ -84,20 +157,48 @@ p, span, label, div {
   color: inherit;
 }
 
-.text-white:not(button):not(button *):not([class*="bg-cyan-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]):not([class*="from-"]):not([class*="from-"] *):not(.badge-solid *) {
+.text-white:not(.on-dark):not(.on-dark *):not(button):not(button *):not([class*="bg-cyan-"]):not([class*="bg-emerald-"]):not([class*="bg-rose-"]):not([class*="bg-indigo-"]):not([class*="bg-blue-"]):not([class*="from-"]):not([class*="from-"] *):not(.badge-solid *) {
   color: #0f172a !important;
 }
 
-.text-slate-400 {
-  color: #475569 !important;
+.text-slate-400:not(.on-dark):not(.on-dark *) {
+  color: #64748b !important;
 }
 
-.text-slate-300 {
+.text-slate-300:not(.on-dark):not(.on-dark *) {
   color: #334155 !important;
 }
 
-.text-slate-200, .text-slate-100 {
+.text-slate-200:not(.on-dark):not(.on-dark *),
+.text-slate-100:not(.on-dark):not(.on-dark *) {
   color: #0f172a !important;
+}
+
+/* Accessible High-Contrast Accent Text on Light Surfaces (Fixes washed-out neon shades) */
+.text-emerald-300:not(.on-dark):not(.on-dark *),
+.text-emerald-400:not(.on-dark):not(.on-dark *) {
+  color: #047857 !important; /* Emerald 700 */
+}
+
+.text-cyan-300:not(.on-dark):not(.on-dark *),
+.text-cyan-400:not(.on-dark):not(.on-dark *) {
+  color: #0e7490 !important; /* Cyan 700 */
+}
+
+.text-indigo-300:not(.on-dark):not(.on-dark *),
+.text-indigo-400:not(.on-dark):not(.on-dark *) {
+  color: #4338ca !important; /* Indigo 700 */
+}
+
+.text-amber-300:not(.on-dark):not(.on-dark *),
+.text-amber-400:not(.on-dark):not(.on-dark *),
+.text-amber-200:not(.on-dark):not(.on-dark *) {
+  color: #b45309 !important; /* Amber 700 */
+}
+
+.text-rose-300:not(.on-dark):not(.on-dark *),
+.text-rose-400:not(.on-dark):not(.on-dark *) {
+  color: #be123c !important; /* Rose 700 */
 }
 
 /* Inputs, Selects & Textareas */
@@ -108,8 +209,8 @@ input, select, textarea {
 }
 
 input:focus, select:focus, textarea:focus {
-  border-color: #06b6d4 !important;
-  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.15) !important;
+  border-color: #0891b2 !important;
+  box-shadow: 0 0 0 3px rgba(8, 145, 178, 0.14) !important;
   outline: none;
 }
 
@@ -133,20 +234,24 @@ button.bg-blue-600, button.bg-blue-600 * {
 }
 
 /* Pastel & Outline Buttons Keep Rich Dark Colored Text */
-button[class*="text-rose-"], button[class*="text-rose-"] * {
-  color: #be123c !important; /* Rose 700 */
+button[class*="text-rose-"]:not([class*="bg-rose-500"]):not([class*="bg-rose-600"]),
+button[class*="text-rose-"]:not([class*="bg-rose-500"]):not([class*="bg-rose-600"]) * {
+  color: #be123c !important;
 }
 
-button[class*="text-emerald-"], button[class*="text-emerald-"] * {
-  color: #047857 !important; /* Emerald 700 */
+button[class*="text-emerald-"]:not([class*="bg-emerald-500"]):not([class*="bg-emerald-600"]),
+button[class*="text-emerald-"]:not([class*="bg-emerald-500"]):not([class*="bg-emerald-600"]) * {
+  color: #047857 !important;
 }
 
-button[class*="text-cyan-"], button[class*="text-cyan-"] * {
-  color: #0e7490 !important; /* Cyan 700 */
+button[class*="text-cyan-"]:not([class*="bg-cyan-500"]):not([class*="bg-cyan-600"]),
+button[class*="text-cyan-"]:not([class*="bg-cyan-500"]):not([class*="bg-cyan-600"]) * {
+  color: #0e7490 !important;
 }
 
-button[class*="text-indigo-"], button[class*="text-indigo-"] * {
-  color: #4338ca !important; /* Indigo 700 */
+button[class*="text-indigo-"]:not([class*="bg-indigo-500"]):not([class*="bg-indigo-600"]),
+button[class*="text-indigo-"]:not([class*="bg-indigo-500"]):not([class*="bg-indigo-600"]) * {
+  color: #4338ca !important;
 }
 
 /* Custom Scrollbars */
@@ -162,18 +267,18 @@ button[class*="text-indigo-"], button[class*="text-indigo-"] * {
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #06b6d4;
+  background: #0891b2;
 }
 
-/* Subtle Glow Effects for White Theme */
+/* Subtle Elevation Glows */
 .glow-cyan {
-  box-shadow: 0 0 20px -5px rgba(6, 182, 212, 0.25);
+  box-shadow: 0 0 24px -6px rgba(8, 145, 178, 0.28);
 }
 
 .glow-emerald {
-  box-shadow: 0 0 20px -5px rgba(16, 185, 129, 0.25);
+  box-shadow: 0 0 24px -6px rgba(5, 150, 105, 0.28);
 }
 
 .glow-indigo {
-  box-shadow: 0 0 20px -5px rgba(99, 102, 241, 0.25);
+  box-shadow: 0 0 24px -6px rgba(79, 70, 229, 0.28);
 }
