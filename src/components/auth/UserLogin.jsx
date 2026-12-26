@@ -6,6 +6,7 @@ import {
   Eye, EyeOff, AlertCircle, Zap, FileEdit
 } from 'lucide-react';
 import ForgotPasswordModal from './ForgotPasswordModal';
+import { isBackendConfigured } from '../../lib/supabaseClient';
 
 export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister }) {
   const { login } = useAuth();
@@ -24,6 +25,15 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
+    if (isBackendConfigured) {
+      // Backend (Supabase) patient login uses registered email + password.
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim())) {
+        setFormError('Please enter your registered email address.');
+        return;
+      }
+      login(phone.trim(), password, { portal: 'patient' });
+      return;
+    }
     const cleanPhone = phone.replace(/\D/g, '');
     if (cleanPhone.length !== 10) {
       setFormError('Please enter a valid 10-digit Indian mobile number.');
@@ -33,7 +43,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
       setFormError('Indian mobile numbers must start with 6, 7, 8, or 9.');
       return;
     }
-    login(cleanPhone, password);
+    login(cleanPhone, password, { portal: 'patient' });
   };
 
 
@@ -125,7 +135,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
               <User className="w-5 h-5" />
             </div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">Patient Sign In</h2>
-            <p className="text-xs sm:text-sm text-slate-500">Enter your registered mobile number and password to continue.</p>
+            <p className="text-xs sm:text-sm text-slate-500">{isBackendConfigured ? 'Enter your registered email and password to continue.' : 'Enter your registered mobile number and password to continue.'}</p>
           </div>
 
           {formError && (
@@ -139,7 +149,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs text-slate-700 font-semibold">Mobile Number</label>
+                <label className="text-xs text-slate-700 font-semibold">{isBackendConfigured ? 'Email Address' : 'Mobile Number'}</label>
                 {isPhoneValid ? (
                   <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Valid number
@@ -152,20 +162,22 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
               </div>
 
               <div className="relative flex items-center">
+                {!isBackendConfigured && (
                 <div className="absolute left-3.5 flex items-center gap-1.5 text-slate-600 font-semibold text-xs select-none pointer-events-none border-r border-slate-200 pr-2.5">
                   <span className="font-mono text-slate-700">+91</span>
                 </div>
+                )}
                 <input
-                  type="tel"
-                  inputMode="numeric"
-                  maxLength={10}
-                  placeholder="9876543210"
+                  type={isBackendConfigured ? 'email' : 'tel'}
+                  inputMode={isBackendConfigured ? 'email' : 'numeric'}
+                  maxLength={isBackendConfigured ? 120 : 10}
+                  placeholder={isBackendConfigured ? 'you@example.com' : '9876543210'}
                   value={phone}
                   onChange={(e) => {
                     setFormError('');
-                    setPhone(e.target.value.replace(/\D/g, '').slice(0, 10));
+                    setPhone(isBackendConfigured ? e.target.value : e.target.value.replace(/\D/g, '').slice(0, 10));
                   }}
-                  className="w-full bg-white border border-slate-300 rounded-xl pl-16 pr-4 py-3 text-sm text-slate-900 font-mono tracking-wider outline-none transition-all"
+                  className={`w-full bg-white border border-slate-300 rounded-xl ${isBackendConfigured ? 'pl-4' : 'pl-16'} pr-4 py-3 text-sm text-slate-900 font-mono tracking-wider outline-none transition-all`}
                   required
                 />
               </div>
