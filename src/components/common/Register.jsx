@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDb } from '../../context/DbContext';
-import { sendWhatsAppOtpToUser } from '../../utils/whatsappService';
-import { sendRealFast2SMS } from '../../utils/smsService';
+import { validateIndianMobile } from '../../utils/validation';
 import { autoVerifyHospitalCertificate } from '../../utils/certVerificationEngine';
 import CertificateVerificationModal from '../common/CertificateVerificationModal';
 import { 
   User, Phone, Mail, Calendar, MapPin, Lock, ArrowLeft, Building2, CheckCircle2, 
-  KeyRound, Send, Smartphone, Sparkles, Zap, Stethoscope, MessageCircle, 
+  Stethoscope, 
   Award, ShieldCheck, Loader2, FileCheck2
 } from 'lucide-react';
 
@@ -28,14 +27,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
   const [certVerificationData, setCertVerificationData] = useState(null);
   const [showCertVerificationModal, setShowCertVerificationModal] = useState(false);
 
-  // OTP Verification State
-  const [otpSent, setOtpSent] = useState(false);
-  const [generatedOtp, setGeneratedOtp] = useState('');
-  const [enteredOtp, setEnteredOtp] = useState('');
-  const [isPhoneVerified, setIsPhoneVerified] = useState(false);
-  const [timerSeconds, setTimerSeconds] = useState(0);
-  const [targetPhone, setTargetPhone] = useState('');
-  const [showMobileSmsCard, setShowMobileSmsCard] = useState(false);
 
   // Patient Registration Form State (Blank by Default)
   const [patientForm, setPatientForm] = useState({
@@ -148,80 +139,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
     confirmPassword: ''
   });
 
-  // Countdown timer effect for OTP resend
-  useEffect(() => {
-    let interval = null;
-    if (timerSeconds > 0) {
-      interval = setInterval(() => {
-        setTimerSeconds(prev => prev - 1);
-      }, 1000);
-    } else if (timerSeconds === 0) {
-      clearInterval(interval);
-    }
-    return () => clearInterval(interval);
-  }, [timerSeconds]);
 
-  // Handle Send Direct SMS OTP to Target User Phone via Fast2SMS Gateway
-  const handleSendInstantOtp = (phoneNum) => {
-    if (!phoneNum || phoneNum.trim().length === 0) {
-      showToast('❌ Please enter a 10-digit Mobile Number!', 'error');
-      return;
-    }
-
-    const cleanPhone = phoneNum.replace(/\D/g, '').slice(0, 10);
-    if (cleanPhone.length !== 10) {
-      showToast('❌ Mobile Number must be exactly 10 digits!', 'error');
-      alert('❌ Mobile Number must be exactly 10 digits!');
-      return;
-    }
-
-    if (!/^[6-9]/.test(cleanPhone)) {
-      showToast('❌ Invalid Number! Indian mobile numbers must start with 6, 7, 8, or 9.', 'error');
-      alert('❌ Invalid Number! Indian mobile numbers must start with 6, 7, 8, or 9.');
-      return;
-    }
-
-    // 🔒 Enforce Strict Unique Phone Number Check
-    const isUserExists = (users || []).some(u => u.phone === cleanPhone);
-    const isHospExists = (hospitals || []).some(h => h.phone === cleanPhone);
-    if (isUserExists || isHospExists) {
-      showToast(`❌ Phone number +91 ${cleanPhone} is already registered! Please login.`, 'error');
-      alert(`❌ Phone number +91 ${cleanPhone} is already registered!\n\nPlease Login with your existing account or use a different phone number.`);
-      return;
-    }
-
-    const code = Math.floor(100000 + Math.random() * 900000).toString();
-
-    setGeneratedOtp(code);
-    setOtpSent(true);
-    setTimerSeconds(60);
-    setEnteredOtp('');
-    setTargetPhone(cleanPhone);
-    setShowMobileSmsCard(true);
-
-    showToast(`📲 Sending OTP to +91 ${cleanPhone}...`, 'info');
-
-    // 🚀 Dispatch Real Mobile SMS via Fast2SMS Dual-Route Gateway
-    sendRealFast2SMS(cleanPhone, code, (statusMsg, success) => {
-      showToast(statusMsg, success ? 'success' : 'error');
-    });
-  };
-
-  // Handle Verify OTP
-  const handleVerifyOtp = () => {
-    if (!enteredOtp || enteredOtp.trim().length === 0) {
-      showToast('❌ Please enter the 6-digit OTP code!', 'error');
-      return;
-    }
-
-    if (enteredOtp.trim() === generatedOtp.trim()) {
-      setIsPhoneVerified(true);
-      setShowMobileSmsCard(false);
-      showToast('✅ Phone Number Verified Successfully via OTP!', 'success');
-    } else {
-      showToast('❌ Invalid OTP! Please enter the correct 6-digit code.', 'error');
-    }
-  };
 
   // Handle Auto Certificate Verification
   const handleAutoVerifyHospitalCert = async (fileObj, customRegNo) => {
@@ -251,8 +169,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
   const handlePatientSubmit = (e) => {
     e.preventDefault();
 
-    if (!isPhoneVerified) {
-      showToast('❌ Please verify your Phone Number with OTP before registering!', 'error');
+    const phoneCheck = validateIndianMobile(patientForm.phone);
+    if (!phoneCheck.valid) {
+      showToast('❌ ' + phoneCheck.error, 'error');
       return;
     }
 
@@ -270,8 +189,13 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
   const handleHospitalSubmit = (e) => {
     e.preventDefault();
 
-    if (!isPhoneVerified) {
-      showToast('❌ Please verify Hospital Phone Number with OTP before registering!', 'error');
+    const phoneCheck = validateIndianMobile(hospitalForm.phone);
+    if (!phoneCheck.valid) {
+      showToast('❌ ' + phoneCheck.error, 'error');
+      return;
+    }
+    if ((users || []).some(u => u.phone === phoneCheck.value) || (hospitals || []).some(h => h.phone === phoneCheck.value)) {
+      showToast('❌ This phone number is already registered! Please login.', 'error');
       return;
     }
 
@@ -298,7 +222,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
   };
 
   return (
-    <div className="min-h-screen flex items-stretch bg-slate-950">
+    <div className="flex items-stretch bg-slate-950 w-full">
 
       {/* ═══ LEFT BRANDING PANEL (hidden on mobile) ═══ */}
       <div className="hidden lg:flex flex-col justify-between w-[420px] flex-shrink-0 bg-gradient-to-br from-slate-900 via-cyan-950/30 to-slate-900 border-r border-slate-800 p-10 relative overflow-hidden">
@@ -349,9 +273,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
       </div>
 
       {/* ═══ RIGHT FORM PANEL ═══ */}
-      <div className="flex-1 flex flex-col min-h-screen overflow-y-auto">
+      <div className="flex-1 flex flex-col">
         {/* Top Header strip */}
-        <div className="flex items-center justify-between px-5 sm:px-10 py-4 border-b border-slate-800 bg-slate-950/80 backdrop-blur sticky top-0 z-10">
+        <div className="flex items-center justify-between px-5 sm:px-10 py-4 border-b border-slate-800 bg-slate-950/80 backdrop-blur">
           <button
             onClick={onGoToLogin}
             className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white"
@@ -371,9 +295,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
             type="button"
             onClick={() => {
               setRegType('PATIENT');
-              setIsPhoneVerified(false);
-              setOtpSent(false);
-              setShowMobileSmsCard(false);
             }}
             className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 ${
               regType === 'PATIENT' ? 'bg-cyan-500 text-white shadow-lg shadow-cyan-500/25' : 'text-slate-400 hover:text-slate-200'
@@ -385,9 +306,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
             type="button"
             onClick={() => {
               setRegType('HOSPITAL');
-              setIsPhoneVerified(false);
-              setOtpSent(false);
-              setShowMobileSmsCard(false);
             }}
             className={`py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 ${
               regType === 'HOSPITAL' ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/25' : 'text-slate-400 hover:text-slate-200'
@@ -397,7 +315,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
           </button>
         </div>
 
-        {/* --- PATIENT REGISTRATION FORM WITH GUARANTEED OTP --- */}
         {regType === 'PATIENT' && (
           <form onSubmit={handlePatientSubmit} className="space-y-4">
             
@@ -414,7 +331,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
               />
             </div>
 
-            {/* Phone Number + Send OTP Button */}
             <div>
               <div className="flex items-center justify-between mb-1">
                 <label className="text-xs text-slate-400 font-semibold">Phone Number (10 Digits) *</label>
@@ -447,69 +363,17 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                     value={patientForm.phone}
                     onChange={(e) => {
                       setPatientForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }));
-                      setIsPhoneVerified(false);
                     }}
                     className={`w-full bg-slate-900 border rounded-xl pl-20 pr-3 py-2.5 text-xs text-white font-mono tracking-wider ${
-                      isPhoneVerified ? 'border-emerald-500/80 bg-emerald-950/20' : 'border-slate-800'
+                      'border-slate-800'
                     }`}
                     required
                   />
                 </div>
 
-                {!isPhoneVerified ? (
-                  <button
-                    type="button"
-                    onClick={() => handleSendInstantOtp(patientForm.phone)}
-                    disabled={timerSeconds > 0}
-                    className="bg-cyan-500 hover:bg-cyan-400 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-lg shadow-cyan-500/20 flex items-center gap-1.5 min-w-max cursor-pointer"
-                  >
-                    <Send className="w-3.5 h-3.5" />
-                    {timerSeconds > 0 ? `Resend (${timerSeconds}s)` : 'Send OTP'}
-                  </button>
-                ) : (
-                  <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1">
-                    <CheckCircle2 className="w-4 h-4" /> Verified ✓
-                  </span>
-                )}
               </div>
             </div>
 
-            {/* DIRECT REAL MOBILE SMS OTP VERIFICATION CARD (FAST2SMS GATEWAY) */}
-            {otpSent && !isPhoneVerified && showMobileSmsCard && (
-              <div className="bg-gradient-to-r from-slate-900 via-cyan-950/40 to-slate-900 p-4 rounded-2xl border-2 border-cyan-500/40 space-y-3 shadow-2xl animate-fadeIn">
-                <div className="flex justify-between items-center text-xs">
-                  <span className="text-cyan-300 font-bold flex items-center gap-1.5">
-                    <Smartphone className="w-4 h-4 text-cyan-400" /> SMS Sent to Mobile (+91 {targetPhone})
-                  </span>
-                  <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Real SMS Dispatched
-                  </span>
-                </div>
-
-                <p className="text-slate-300 text-xs leading-relaxed">
-                  🔒 A 6-digit security OTP has been sent directly to your phone SIM inbox (<strong>+91 {targetPhone}</strong>) via <strong>Fast2SMS Gateway</strong>. Please check your SMS messages and enter the code below.
-                </p>
-
-                <div className="flex gap-2 pt-1">
-                  <input
-                    type="text"
-                    maxLength={6}
-                    placeholder="Enter 6-digit SMS OTP code"
-                    value={enteredOtp}
-                    onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    className="flex-1 bg-slate-950 border border-slate-800 focus:border-cyan-500/60 rounded-xl p-2.5 text-center font-mono text-white text-sm font-bold tracking-widest outline-none"
-                    autoFocus
-                  />
-                  <button
-                    type="button"
-                    onClick={handleVerifyOtp}
-                    className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow cursor-pointer"
-                  >
-                    Verify OTP
-                  </button>
-                </div>
-              </div>
-            )}
 
             {/* Email Address */}
             <div>
@@ -552,14 +416,13 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
 
             {/* Full Address */}
             <div>
-              <label className="text-xs text-slate-400 font-semibold block mb-1">Full Address</label>
+              <label className="text-xs text-slate-400 font-semibold block mb-1">Full Address (Optional)</label>
               <input
                 type="text"
                 placeholder="e.g. Flat 201, Jubilee Hills, Hyderabad"
                 value={patientForm.address}
                 onChange={(e) => setPatientForm(prev => ({ ...prev, address: e.target.value }))}
                 className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-white"
-                required
               />
             </div>
 
@@ -592,12 +455,10 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
             <button
               type="submit"
               className={`w-full font-bold py-3.5 rounded-xl text-xs transition-all ${
-                isPhoneVerified 
-                  ? 'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-lg shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500'
-                  : 'bg-slate-800 text-slate-400 border border-slate-700 cursor-not-allowed'
+                'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500 active:scale-[0.98]'
               }`}
             >
-              {isPhoneVerified ? 'Complete Patient Registration' : '⚠️ Please Verify Phone with OTP First'}
+              {'Complete Patient Registration'}
             </button>
           </form>
         )}
@@ -726,7 +587,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                   </div>
                 </div>
 
-                {/* Hospital Phone Number + Send OTP Button */}
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-400 font-semibold block text-xs">Hospital Phone Number (10 Digits) *</label>
@@ -759,69 +619,17 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                         value={hospitalForm.phone}
                         onChange={(e) => {
                           setHospitalForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }));
-                          setIsPhoneVerified(false);
                         }}
                         className={`w-full bg-slate-900 border rounded-xl pl-20 pr-3 py-2.5 text-xs text-white font-mono tracking-wider ${
-                          isPhoneVerified ? 'border-emerald-500/80 bg-emerald-950/20' : 'border-slate-800'
+                          'border-slate-800'
                         }`}
                         required
                       />
                     </div>
 
-                    {!isPhoneVerified ? (
-                      <button
-                        type="button"
-                        onClick={() => handleSendInstantOtp(hospitalForm.phone)}
-                        disabled={timerSeconds > 0}
-                        className="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 min-w-max cursor-pointer"
-                      >
-                        <Send className="w-3.5 h-3.5" />
-                        {timerSeconds > 0 ? `Resend (${timerSeconds}s)` : 'Send OTP'}
-                      </button>
-                    ) : (
-                      <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs font-bold px-3 py-2.5 rounded-xl flex items-center gap-1">
-                        <CheckCircle2 className="w-4 h-4" /> Verified ✓
-                      </span>
-                    )}
                   </div>
                 </div>
 
-                {/* DIRECT REAL MOBILE SMS OTP VERIFICATION CARD FOR HOSPITAL REGISTRATION */}
-                {otpSent && !isPhoneVerified && showMobileSmsCard && (
-                  <div className="bg-gradient-to-r from-slate-900 via-emerald-950/40 to-slate-900 p-4 rounded-2xl border-2 border-emerald-500/40 space-y-3 shadow-2xl animate-fadeIn">
-                    <div className="flex justify-between items-center text-xs">
-                      <span className="text-emerald-300 font-bold flex items-center gap-1.5">
-                        <Smartphone className="w-4 h-4 text-emerald-400" /> SMS Sent to Hospital Phone (+91 {targetPhone})
-                      </span>
-                      <span className="bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> Real SMS Dispatched
-                      </span>
-                    </div>
-
-                    <p className="text-slate-300 text-xs leading-relaxed">
-                      🔒 A 6-digit verification code has been dispatched directly to your hospital mobile SIM (<strong>+91 {targetPhone}</strong>) via <strong>Fast2SMS Gateway</strong>. Please check your SMS inbox and enter the code below.
-                    </p>
-
-                    <div className="flex gap-2 pt-1">
-                      <input
-                        type="text"
-                        maxLength={6}
-                        placeholder="Enter 6-digit SMS OTP code"
-                        value={enteredOtp}
-                        onChange={(e) => setEnteredOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        className="flex-1 bg-slate-950 border border-slate-800 focus:border-emerald-500/60 rounded-xl p-2.5 text-center font-mono text-white text-sm font-bold tracking-widest outline-none"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        onClick={handleVerifyOtp}
-                        className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-extrabold text-xs px-4 py-2.5 rounded-xl shadow cursor-pointer"
-                      >
-                        Verify OTP
-                      </button>
-                    </div>
-                  </div>
-                )}
 
                 {/* Email & Landline */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
