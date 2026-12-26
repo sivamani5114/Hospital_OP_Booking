@@ -1,9 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDb } from '../../context/DbContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { printOpTicketReceipt, printPdfReport } from '../../utils/exportUtils';
 import AppointmentSlotPicker from '../common/AppointmentSlotPicker';
+import TicketQR from '../common/TicketQR';
+import { validateAge, validateIndianMobile, validateBookingSlot, reportingTime } from '../../utils/validation';
 import { StarDisplay, StarInput } from '../common/StarRating';
 import { 
   Home, Search, Calendar, Building2, Stethoscope, User, LogOut, MapPin, Clock, 
@@ -46,7 +48,7 @@ export default function UserPortal() {
     isOpen: false,
     method: 'UPI',
     step: 'INPUT', // 'INPUT' | 'OTP' | 'PIN' | 'PROCESSING'
-    otpInput: '849204',
+    otpInput: '',
     pinInput: '',
     utrInput: '',
     error: ''
@@ -54,8 +56,10 @@ export default function UserPortal() {
 
   // Booking Modal State
   const [bookingDoctor, setBookingDoctor] = useState(null);
-  const [bookingDate, setBookingDate] = useState(new Date().toISOString().split('T')[0]);
-  const [bookingTime, setBookingTime] = useState('09:30 AM');
+  const [bookingDate, setBookingDate] = useState(() => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; });
+  const [bookingTime, setBookingTime] = useState('');
+  const [isPaying, setIsPaying] = useState(false);
+  const payingRef = useRef(false);
   const [patientDetails, setPatientDetails] = useState({
     name: currentUser?.fullName || '',
     phone: currentUser?.phone || '',
@@ -144,6 +148,7 @@ export default function UserPortal() {
   const filteredDoctors = doctors.filter(doc => {
     const hosp = approvedHospitals.find(h => h._id === doc.hospitalId);
     if (!hosp) return false; // Hide doctors of unapproved hospitals
+    if (doc.status && doc.status !== 'ACTIVE') return false;
 
     const matchQuery = searchQuery ? (
       doc.doctorName.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -173,9 +178,11 @@ export default function UserPortal() {
       alert('Please enter a valid 10-digit Indian Mobile Number (starting with 6, 7, 8, or 9).');
       return;
     }
-    if (!bookingDoctor && doctors && doctors.length > 0) {
-      setBookingDoctor(doctors[0]);
-    }
+    const ageCheck = validateAge(patientDetails.age);
+    if (!ageCheck.valid) { alert(ageCheck.error); return; }
+    if (!bookingDoctor) { alert('Please select a doctor.'); return; }
+    const slotCheck = validateBookingSlot({ doctor: bookingDoctor, date: bookingDate, time: bookingTime, bookings });
+    if (!slotCheck.valid) { alert(slotCheck.error); return; }
     setTxnRefNumber('DUP' + Math.floor(1000000 + Math.random() * 9000000));
     setBookingStep('PAYMENT');
   };
@@ -196,6 +203,9 @@ export default function UserPortal() {
   };
 
   const finalizeConfirmedBooking = (method, generatedRef, paymentTxnId) => {
+    if (payingRef.current) return;
+    payingRef.current = true;
+    setIsPaying(true);
     const hosp = approvedHospitals.find(h => h._id === bookingDoctor?.hospitalId);
     const newBk = createBooking({
       userId: currentUser?._id || 'usr-1',
@@ -206,6 +216,7 @@ export default function UserPortal() {
       patientReason: patientDetails.reason,
       hospitalId: bookingDoctor?.hospitalId,
       hospitalName: hosp?.hospitalName || 'Hospital',
+      hospitalAddress: [hosp?.address, hosp?.area, hosp?.city].filter(Boolean).join(', '),
       doctorId: bookingDoctor?._id,
       doctorName: bookingDoctor?.doctorName,
       department: bookingDoctor?.department,
@@ -217,6 +228,13 @@ export default function UserPortal() {
       txnRefNumber: paymentTxnId || generatedRef,
       status: 'Confirmed'
     });
+    if (!newBk || newBk.error) {
+      payingRef.current = false;
+      setIsPaying(false);
+      setBookingStep('FORM');
+      alert(newBk?.error || 'Could not create booking. Please choose another slot.');
+      return;
+    }
     addNotification({
       userId: currentUser?._id,
       type: 'BOOKING',
@@ -230,11 +248,15 @@ export default function UserPortal() {
     setPaymentMethod('');
     setVerifyStep(0);
     setPendingPaymentMethod('');
+    payingRef.current = false;
+    setIsPaying(false);
     setSelectedTicket(newBk);
   };
 
   const handleConfirmPayment = (method) => {
-    if (!bookingDoctor) return;
+    if (!bookingDoctor || payingRef.current) return;
+    const slotCheck = validateBookingSlot({ doctor: bookingDoctor, date: bookingDate, time: bookingTime, bookings });
+    if (!slotCheck.valid) { alert(slotCheck.error); setBookingStep('FORM'); return; }
     const generatedRef = txnRefNumber || ('DUP' + Math.floor(1000000 + Math.random() * 9000000));
 
     // Case 1: Pay at Hospital Counter (Cash on Visit)
@@ -249,7 +271,7 @@ export default function UserPortal() {
       isOpen: true,
       method: method,
       step: initialStep,
-      otpInput: '849204',
+      otpInput: '',
       pinInput: '',
       utrInput: '',
       error: ''
@@ -257,6 +279,8 @@ export default function UserPortal() {
   };
 
   const handleGatewaySuccess = (paymentTxnId) => {
+    if (payingRef.current) return;
+    payingRef.current = true; setIsPaying(true);
     setGatewayModal(prev => ({ ...prev, isOpen: false }));
     const generatedRef = txnRefNumber || ('DUP' + Math.floor(1000000 + Math.random() * 9000000));
     
@@ -268,6 +292,7 @@ export default function UserPortal() {
     setTimeout(() => setVerifyStep(1), 1000);
     setTimeout(() => setVerifyStep(2), 2000);
     setTimeout(() => {
+      payingRef.current = false;
       finalizeConfirmedBooking(gatewayModal.method, generatedRef, paymentTxnId || ('TXN_' + Math.floor(1000000 + Math.random() * 9000000)));
     }, 3000);
   };
@@ -439,8 +464,8 @@ export default function UserPortal() {
                 onChange={(e) => setSelectedCity(e.target.value)}
                 className="bg-white border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-900 focus:outline-none cursor-pointer shadow-sm"
               >
-                <option value="">All Cities ({getCombinedCities(hospitals).length} Cities)</option>
-                {getCombinedCities(hospitals).map(city => (
+                <option value="">All Cities ({getCombinedCities(approvedHospitals).length} Cities)</option>
+                {getCombinedCities(approvedHospitals).map(city => (
                   <option key={city} value={city}>{city}</option>
                 ))}
               </select>
@@ -480,6 +505,13 @@ export default function UserPortal() {
           {/* Today's Available Doctors */}
           <div className="space-y-3">
             <h3 className="text-base font-bold text-white">Today's Top Available Doctors</h3>
+            {filteredDoctors.length === 0 && (
+              <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-6 text-center space-y-2">
+                <p className="font-bold text-white text-sm">No doctors found</p>
+                <p className="text-xs text-slate-400">Try a different search, city or specialization.</p>
+                <button type="button" onClick={() => { setSearchQuery(''); setSelectedCity(''); setSelectedSpecialty(''); }} className="px-3.5 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold cursor-pointer">Clear filters</button>
+              </div>
+            )}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {filteredDoctors.slice(0, 3).map(doc => {
                 const hosp = approvedHospitals.find(h => h._id === doc.hospitalId);
@@ -538,8 +570,8 @@ export default function UserPortal() {
               onChange={(e) => setSelectedCity(e.target.value)}
               className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white cursor-pointer"
             >
-              <option value="">All Cities ({getCombinedCities(hospitals).length})</option>
-              {getCombinedCities(hospitals).map(city => (
+              <option value="">All Cities ({getCombinedCities(approvedHospitals).length})</option>
+              {getCombinedCities(approvedHospitals).map(city => (
                 <option key={city} value={city}>{city}</option>
               ))}
             </select>
@@ -549,13 +581,19 @@ export default function UserPortal() {
               className="bg-slate-900 border border-slate-800 rounded-xl px-4 py-2.5 text-xs text-white"
             >
               <option value="">All Specializations</option>
-              <option value="Cardiologist">Cardiologist</option>
-              <option value="Pediatrician">Pediatrician</option>
-              <option value="Orthopedic Surgeon">Orthopedic Surgeon</option>
-              <option value="Dermatologist">Dermatologist</option>
+              {[...new Set(doctors.filter(d => !d.status || d.status === 'ACTIVE').map(d => d.specialization).filter(Boolean))].sort().map(spec => (
+                <option key={spec} value={spec}>{spec}</option>
+              ))}
             </select>
           </div>
 
+          {filteredDoctors.length === 0 && (
+            <div className="bg-slate-900/60 border border-slate-800 rounded-2xl p-8 text-center space-y-2">
+              <p className="font-bold text-white">No doctors found</p>
+              <p className="text-xs text-slate-400">No doctor matches your search/filters. Try clearing them.</p>
+              <button type="button" onClick={() => { setSearchQuery(''); setSelectedCity(''); setSelectedSpecialty(''); }} className="px-3.5 py-2 bg-cyan-600 text-white rounded-xl text-xs font-bold cursor-pointer">Clear search & filters</button>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {filteredDoctors.map(doc => {
               const hosp = approvedHospitals.find(h => h._id === doc.hospitalId);
@@ -1200,6 +1238,7 @@ export default function UserPortal() {
 
                   <form onSubmit={handleProceedToPayment} className="space-y-4 text-xs">
                     <AppointmentSlotPicker
+                      doctor={bookingDoctor}
                       doctorId={bookingDoctor._id}
                       existingBookings={bookings}
                       selectedDate={bookingDate}
@@ -1257,8 +1296,8 @@ export default function UserPortal() {
 
                       <div className="grid grid-cols-2 gap-3">
                         <div>
-                          <label className="text-slate-400 font-semibold block mb-1">Age (Years)</label>
-                          <input type="number" placeholder="e.g. 28" value={patientDetails.age} min="1" max="120"
+                          <label className="text-slate-400 font-semibold block mb-1">Age (Years) *</label>
+                          <input type="number" placeholder="e.g. 28" value={patientDetails.age} min="0" max="120" required
                             onChange={(e) => setPatientDetails(prev => ({ ...prev, age: e.target.value }))}
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white placeholder-slate-600" />
                         </div>
@@ -1282,23 +1321,7 @@ export default function UserPortal() {
                     </div>
 
                     <button
-                      type="button"
-                      onClick={() => {
-                        if (!patientDetails.name || !patientDetails.name.trim()) {
-                          alert('Please enter Patient Full Name.');
-                          return;
-                        }
-                        const cleanPhone = (patientDetails.phone || '').replace(/\D/g, '');
-                        if (!cleanPhone || cleanPhone.length !== 10) {
-                          alert('Please enter a valid 10-digit Mobile Number.');
-                          return;
-                        }
-                        if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-                          alert('Please enter a valid 10-digit Indian Mobile Number (starting with 6, 7, 8, or 9).');
-                          return;
-                        }
-                        setBookingStep('PAYMENT');
-                      }}
+                      type="submit"
                       className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer text-sm"
                     >
                       <CreditCard className="w-4 h-4" /> Proceed to Payment (₹{bookingDoctor.opFee}) →
@@ -1428,7 +1451,7 @@ export default function UserPortal() {
                   <div className="pt-3 border-t border-slate-200">
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-semibold">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>256-bit Bank Encrypted</span>
+                      <span>Demo checkout — no real money is collected</span>
                     </div>
                   </div>
                 </div>
@@ -1441,9 +1464,9 @@ export default function UserPortal() {
                     <div className="space-y-5">
                       <div>
                         <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <Smartphone className="w-5 h-5 text-cyan-600" /> Instant UPI Payment
+                          <Smartphone className="w-5 h-5 text-cyan-600" /> UPI Payment (Demo)
                         </h4>
-                        <p className="text-xs text-slate-500">Pay directly from any UPI app or scan the live QR code.</p>
+                        <p className="text-xs text-slate-500">Demo checkout: this simulates UPI payment. Use Pay at Counter for a real visit.</p>
                       </div>
 
                       {/* 1-Click Fast App Pills */}
@@ -1613,7 +1636,7 @@ export default function UserPortal() {
 
                         <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-500">
                           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>Your card details are protected by 3D Secure OTP & 256-bit encryption.</span>
+                          <span>Demo only: do not enter real card details. Live payments need a hosted gateway.</span>
                         </div>
                       </div>
                     </div>
@@ -1795,6 +1818,7 @@ export default function UserPortal() {
                   <div className="space-y-2 pt-4">
                     <button
                       type="button"
+                      disabled={isPaying}
                       onClick={() => {
                         let finalMethod = 'UPI';
                         if (checkoutMethod === 'CARD') finalMethod = 'Card';
@@ -1806,9 +1830,12 @@ export default function UserPortal() {
                       className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer text-sm transition-all active:scale-[0.98]"
                     >
                       <Lock className="w-4 h-4" />
-                      {checkoutMethod === 'COUNTER' ? 'Confirm Counter Booking' : `Pay ₹${bookingDoctor?.opFee} Securely`}
+                      {isPaying ? 'Processing…' : checkoutMethod === 'COUNTER' ? 'Confirm Counter Booking' : `Pay ₹${bookingDoctor?.opFee} (Demo)`}
                     </button>
 
+                    <p className="text-[11px] text-slate-500 text-center leading-relaxed">
+                      Cancellation: free cancellation before reporting time from My Bookings. Online payment here is simulated (demo) — no real money is collected. Fee breakup is shown in the order summary.
+                    </p>
                     <button
                       type="button"
                       onClick={() => setBookingStep('FORM')}
@@ -1859,7 +1886,7 @@ export default function UserPortal() {
                     </div>
                     <div className="text-left">
                       <p className={`text-xs font-bold ${verifyStep >= 1 ? 'text-emerald-400' : 'text-cyan-300'}`}>Connecting to UPI Gateway</p>
-                      <p className="text-[10px] text-slate-400">Establishing secure NPCI connection...</p>
+                      <p className="text-[10px] text-slate-400">Confirming your demo booking...</p>
                     </div>
                   </div>
 
@@ -1917,8 +1944,8 @@ export default function UserPortal() {
               <div className="inline-flex p-2.5 rounded-full bg-emerald-500/20 text-emerald-400">
                 <CheckCircle2 className="w-7 h-7" />
               </div>
-              <h3 className="font-extrabold text-emerald-400 text-lg">Payment Successfully Completed! ✓</h3>
-              <p className="text-[11px] text-slate-300">OP Consultation Token Confirmed & Hospital Notified</p>
+              <h3 className="font-extrabold text-emerald-400 text-lg">Booking Confirmed ✓</h3>
+              <p className="text-[11px] text-slate-300">Show this ticket / QR at the hospital desk. {selectedTicket.paymentMethod === 'Counter' ? 'Pay the fee at the counter.' : 'Online payment was simulated (demo).'}</p>
             </div>
 
             {/* PDF Printable Sheet Box */}
@@ -1932,7 +1959,7 @@ export default function UserPortal() {
                     <span className="font-mono text-cyan-300 font-extrabold text-base tracking-wider">#{selectedTicket.bookingId}</span>
                   </div>
                   <span className="bg-emerald-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-md">
-                    CONFIRMED & PAID
+                    {(selectedTicket.status || 'Confirmed').toUpperCase()}{selectedTicket.paymentMethod === 'Counter' ? ' · PAY AT COUNTER' : ''}
                   </span>
                 </div>
                 
@@ -1952,7 +1979,14 @@ export default function UserPortal() {
                 <p className="text-slate-300">🗓️ <strong>Date & Time:</strong> {selectedTicket.date} at {selectedTicket.time}</p>
                 <p className="text-slate-300">👤 <strong>Patient Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
                 <p className="text-slate-300">💰 <strong>Fee Paid:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span></p>
-                <p className="text-slate-300">💳 <strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online NetBanking / UPI'}</p>
+                <p className="text-slate-300">💳 <strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online (Demo)'}</p>
+                {selectedTicket.tokenNumber && <p className="text-slate-300">🎫 <strong>Queue Token:</strong> <span className="font-extrabold text-cyan-300">{selectedTicket.tokenNumber}</span></p>}
+                <p className="text-slate-300">⏰ <strong>Reporting Time:</strong> {reportingTime(selectedTicket.time)} (30 min before slot)</p>
+                {selectedTicket.hospitalAddress && <p className="text-slate-300">📍 <strong>Hospital Address:</strong> {selectedTicket.hospitalAddress}</p>}
+                <div className="flex flex-col items-center gap-1.5 pt-2">
+                  <TicketQR value={`CarePulseOP|${selectedTicket.bookingId}|${selectedTicket.tokenNumber || ''}|${selectedTicket.date}|${selectedTicket.time}`} />
+                  <span className="text-[10px] text-slate-400 font-semibold">Show this QR at reception · {selectedTicket.bookingId}</span>
+                </div>
               </div>
 
             </div>
@@ -2203,10 +2237,10 @@ export default function UserPortal() {
                 </div>
                 <div>
                   <h4 className="font-extrabold text-sm flex items-center gap-1.5">
-                    CarePulse Secure Gateway
-                    <span className="bg-emerald-500 text-white text-[9px] font-mono px-1.5 py-0.5 rounded font-bold">256-BIT</span>
+                    CarePulse Demo Checkout
+                    <span className="bg-amber-500 text-white text-[9px] font-mono px-1.5 py-0.5 rounded font-bold">DEMO</span>
                   </h4>
-                  <p className="text-[10px] text-cyan-200">RBI Certified 3D Secure / NPCI Payment</p>
+                  <p className="text-[10px] text-cyan-200">Simulated payment — no real money moves</p>
                 </div>
               </div>
               <button
@@ -2258,7 +2292,7 @@ export default function UserPortal() {
                       className="w-full text-center tracking-[1em] text-2xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-2xl outline-none focus:border-cyan-500 focus:bg-white text-slate-900 font-mono shadow-inner"
                     />
                     <p className="text-[11px] text-slate-400 text-center">
-                      (Test mode: enter any 4 or 6-digit PIN e.g. <span className="font-mono font-bold text-slate-600">1234</span>)
+                      (Demo: enter any 4-6 digit PIN. Never enter your real UPI PIN here.)
                     </p>
                   </div>
 
@@ -2301,14 +2335,12 @@ export default function UserPortal() {
                       type="text"
                       maxLength={6}
                       autoFocus
-                      placeholder="849204"
+                      placeholder="••••••"
                       value={gatewayModal.otpInput}
                       onChange={(e) => setGatewayModal(prev => ({ ...prev, otpInput: e.target.value.replace(/\D/g, '') }))}
                       className="w-full text-center tracking-[0.6em] text-2xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-2xl outline-none focus:border-indigo-500 focus:bg-white text-slate-900 font-mono shadow-inner"
                     />
-                    <p className="text-[11px] text-slate-400 text-center">
-                      Auto-generated Secure OTP: <span className="font-mono font-bold text-indigo-700">849204</span>
-                    </p>
+                    <p className="text-[11px] text-slate-400 text-center">Demo: enter any 4-6 digit code. OTPs are never displayed here.</p>
                   </div>
 
                   {gatewayModal.error && (
@@ -2337,9 +2369,9 @@ export default function UserPortal() {
             {/* Footer Trust Bar */}
             <div className="bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between text-[11px] text-slate-500">
               <span className="flex items-center gap-1 font-semibold text-slate-600">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> NPCI / RBI Approved
+                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Demo checkout
               </span>
-              <span>100% Encrypted</span>
+              <span>Simulated payment</span>
             </div>
 
           </div>
