@@ -20,23 +20,23 @@ export default function PortalSelection({ onSelectPortal }) {
         <div className="flex items-center justify-center gap-2 flex-wrap">
           <span className="bg-cyan-50 border border-cyan-200 text-cyan-800 text-[11px] font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-sm">
             <ShieldCheck className="w-3.5 h-3.5 text-cyan-700" />
-            NABH Verified Healthcare Network
+            Hospital OP Booking Network
           </span>
           <span className="bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-semibold px-3 py-1 rounded-full inline-flex items-center gap-1.5 shadow-sm">
             <Lock className="w-3.5 h-3.5 text-emerald-700" />
-            256-Bit Encrypted & Role-Isolated
+            Role-Based Portals
           </span>
         </div>
 
         <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 font-outfit tracking-tight leading-[1.12]">
           Seamless Hospital OP Booking,{' '}
           <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-600 to-blue-700">
-            Zero Waiting Queues.
+            Shorter Waiting Queues.
           </span>
         </h1>
 
         <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-          A unified outpatient platform connecting patients with verified specialty hospitals and real-time reception desks across India.
+          A unified outpatient platform connecting patients with specialty hospitals and reception desks.
         </p>
       </div>
 
@@ -66,7 +66,7 @@ export default function PortalSelection({ onSelectPortal }) {
                 Book an OP Appointment
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-                Search verified doctors across 100+ cities, book instant OP tokens, pay securely online, and carry digital QR passes.
+                Search doctors at partner hospitals, book OP tokens, and carry a digital booking pass.
               </p>
             </div>
 
@@ -77,7 +77,7 @@ export default function PortalSelection({ onSelectPortal }) {
               </li>
               <li className="flex items-center gap-2">
                 <CreditCard className="w-4 h-4 text-cyan-600 shrink-0" />
-                UPI, Cards, NetBanking & Pay-at-Counter checkout
+                Pay-at-Counter and online checkout options
               </li>
               <li className="flex items-center gap-2">
                 <FileText className="w-4 h-4 text-cyan-600 shrink-0" />
@@ -152,7 +152,7 @@ export default function PortalSelection({ onSelectPortal }) {
           <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit tabular-nums">
             {verifiedHospitalsCount}
           </p>
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Verified Hospitals</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Partner Hospitals</p>
         </div>
         <div className="space-y-1">
           <p className="text-2xl sm:text-3xl font-extrabold text-cyan-700 font-outfit tabular-nums">
@@ -170,7 +170,7 @@ export default function PortalSelection({ onSelectPortal }) {
           <p className="text-2xl sm:text-3xl font-extrabold text-indigo-700 font-outfit tabular-nums inline-flex items-center justify-center gap-1.5">
             <CalendarCheck className="w-6 h-6" /> 24/7
           </p>
-          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Instant Availability</p>
+          <p className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">Online Booking</p>
         </div>
       </div>
 
