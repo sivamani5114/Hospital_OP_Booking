@@ -8,7 +8,7 @@ export const initialUsers = [
     dateOfBirth: '1998-05-15',
     gender: 'Male',
     address: 'Jubilee Hills, Road No 36, Hyderabad',
-    password: 'password123',
+    // password removed: demo accounts have no shipped credentials; register a real account (backend auth required for Admin).
     role: 'USER',
     status: 'ACTIVE',
     createdAt: '2026-08-01'
@@ -21,7 +21,7 @@ export const initialUsers = [
     dateOfBirth: '1990-01-01',
     gender: 'Male',
     address: 'Jubilee Hills, Hyderabad',
-    password: 'hospital123',
+    // password removed: demo accounts have no shipped credentials; register a real account (backend auth required for Admin).
     role: 'HOSPITAL',
     hospitalId: 'hosp-1',
     status: 'ACTIVE',
@@ -35,7 +35,7 @@ export const initialUsers = [
     dateOfBirth: '1985-06-12',
     gender: 'Female',
     address: 'MG Road, Vijayawada',
-    password: 'hospital123',
+    // password removed: demo accounts have no shipped credentials; register a real account (backend auth required for Admin).
     role: 'HOSPITAL',
     hospitalId: 'hosp-2',
     status: 'ACTIVE',
@@ -49,7 +49,7 @@ export const initialUsers = [
     dateOfBirth: '1980-01-01',
     gender: 'Male',
     address: 'Corporate HQs, Hyderabad',
-    password: '@Sivamani994898',
+    // password removed: demo accounts have no shipped credentials; register a real account (backend auth required for Admin).
     role: 'ADMIN',
     status: 'ACTIVE',
     createdAt: '2026-08-01'
