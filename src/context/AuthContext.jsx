@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useDb } from './DbContext';
 import { sanitizeInput, checkRateLimit, recordFailedAttempt, resetRateLimit, logSecurityEvent } from '../utils/securityEngine';
+import { validateIndianMobile, validateEmail, validatePassword, normalizeIndianMobile } from '../utils/validation';
 
 const AuthContext = createContext();
 
@@ -9,7 +10,8 @@ export function AuthProvider({ children }) {
 
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = localStorage.getItem('op_auth_user');
-    return saved ? JSON.parse(saved) : null;
+    if (!saved) return null;
+    try { const { password: _pw, ...safe } = JSON.parse(saved); return safe; } catch { return null; }
   });
 
   const [toastMessage, setToastMessage] = useState(null);
@@ -29,11 +31,11 @@ export function AuthProvider({ children }) {
 
   // LOGIN VALIDATION
   const login = (phone, password) => {
-    const cleanPhone = (phone || '').toString().replace(/[^0-9]/g, '').slice(-10);
+    const cleanPhone = normalizeIndianMobile(phone);
     const cleanPass = (password || '').toString().trim();
 
-    if (!cleanPhone || cleanPhone.length !== 10) {
-      showToast('❌ Please enter a valid 10-digit phone number!', 'error');
+    if (!validateIndianMobile(cleanPhone).valid) {
+      showToast('❌ Please enter a valid 10-digit mobile number!', 'error');
       return { success: false, error: 'Invalid phone number.' };
     }
 
@@ -41,15 +43,12 @@ export function AuthProvider({ children }) {
     let user = (users || []).find(u => {
       if (u.phone !== cleanPhone) return false;
       if (u.password === cleanPass) return true;
-      if (u.role === 'HOSPITAL' && (cleanPass === 'hospital123' || cleanPass === 'password123')) return true;
-      if (u.role === 'ADMIN' && (cleanPass === '@Sivamani994898' || cleanPass === 'admin123' || cleanPass === 'password123')) return true;
-      if (u.role === 'USER' && cleanPass === 'password123') return true;
       return false;
     });
 
     if (!user) {
       showToast('❌ Invalid phone number or password.', 'error');
-      alert('❌ Invalid phone number or password!\n\nPlease check your credentials or click the demo autofill button.');
+      alert('❌ Invalid phone number or password!\n\nPlease check your credentials and try again.');
       return { success: false, error: 'Invalid credentials.' };
     }
 
@@ -61,10 +60,11 @@ export function AuthProvider({ children }) {
 
     // Reset rate limiter on successful authentication
     resetRateLimit(cleanPhone);
-    setCurrentUser(user);
+    const { password: _pw, ...safeUser } = user;
+    setCurrentUser(safeUser);
     logSecurityEvent('AUTH_LOGIN_SUCCESS', `User [${user.fullName}] signed in as ${user.role}.`, 'INFO');
     showToast(`✅ Welcome back, ${user.fullName}!`, 'success');
-    return { success: true, user };
+    return { success: true, user: safeUser };
   };
 
   // REGISTER USER (With Input Sanitization)
@@ -73,6 +73,13 @@ export function AuthProvider({ children }) {
     const cleanPhone = sanitizeInput(patientData.phone).replace(/[^0-9]/g, '').slice(-10);
     const cleanEmail = sanitizeInput(patientData.email).toLowerCase();
     const cleanAddress = sanitizeInput(patientData.address);
+
+    const phoneCheck = validateIndianMobile(cleanPhone);
+    if (!phoneCheck.valid) { showToast(`❌ ${phoneCheck.error}`, 'error'); return { success: false, error: phoneCheck.error }; }
+    const emailCheck = validateEmail(cleanEmail);
+    if (!emailCheck.valid) { showToast(`❌ ${emailCheck.error}`, 'error'); return { success: false, error: emailCheck.error }; }
+    const pwCheck = validatePassword(patientData.password);
+    if (!pwCheck.valid) { showToast(`❌ ${pwCheck.error}`, 'error'); return { success: false, error: pwCheck.error }; }
 
     // 1. Phone number unique check
     const existingPhone = users.find(u => u.phone === cleanPhone);

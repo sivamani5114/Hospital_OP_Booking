@@ -1,23 +1,31 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialUsers, initialHospitals, initialDoctors, initialBookings } from '../data/database';
+import { DEMO_MODE, validateBookingSlot } from '../utils/validation';
 
 const DbContext = createContext();
 
 export function DbProvider({ children }) {
+  // Purge legacy OTP dispatch logs that stored plaintext codes (once).
+  useEffect(() => {
+    try {
+      localStorage.removeItem('op_wa_otp_logs');
+      localStorage.removeItem('op_admin_otp_logs');
+      localStorage.removeItem('carepulse_wa_otp_logs');
+    } catch (e) {}
+  }, []);
   const [users, setUsers] = useState(() => {
     const saved = localStorage.getItem('op_db_users');
-    let loadedUsers = saved ? JSON.parse(saved) : [...initialUsers];
-
-    // Ensure all default demo users (Patient, Hospital, Admin) are ALWAYS present & accurate
-    initialUsers.forEach(initUser => {
-      const idx = loadedUsers.findIndex(u => u.phone === initUser.phone || u._id === initUser._id);
-      if (idx >= 0) {
-        loadedUsers[idx] = { ...initUser, ...loadedUsers[idx], password: initUser.password, role: initUser.role };
-      } else {
-        loadedUsers.push(initUser);
-      }
-    });
-
+    let loadedUsers = saved ? JSON.parse(saved) : [];
+    if (DEMO_MODE) {
+      // Demo build only (VITE_DEMO_MODE=true): seed labelled demo accounts.
+      initialUsers.forEach(initUser => {
+        if (!loadedUsers.some(u => u._id === initUser._id)) loadedUsers.push(initUser);
+      });
+    } else {
+      // Production: never seed demo accounts; purge previously seeded ones.
+      const demoIds = new Set(initialUsers.map(u => u._id));
+      loadedUsers = loadedUsers.filter(u => !demoIds.has(u._id));
+    }
     return loadedUsers;
   });
 
@@ -33,7 +41,10 @@ export function DbProvider({ children }) {
 
   const [bookings, setBookings] = useState(() => {
     const saved = localStorage.getItem('op_db_bookings');
-    return saved ? JSON.parse(saved) : initialBookings;
+    if (!saved) return DEMO_MODE ? initialBookings : [];
+    if (DEMO_MODE) return JSON.parse(saved);
+    const demoIds = new Set(initialBookings.map(b => b._id));
+    return JSON.parse(saved).filter(b => !demoIds.has(b._id));
   });
 
   const [reviews, setReviews] = useState(() => {
@@ -296,7 +307,14 @@ export function DbProvider({ children }) {
 
   // --- BOOKING CRUD ---
   const createBooking = (bookingData) => {
+    const doctor = doctors.find(d => String(d._id) === String(bookingData.doctorId));
+    if (doctor && bookingData.date) {
+      const check = validateBookingSlot({ doctor, date: bookingData.date, time: bookingData.time, bookings });
+      if (!check.valid) return { error: check.error };
+    }
+    const sameDayCount = bookings.filter(b => String(b.doctorId) === String(bookingData.doctorId) && String(b.date).slice(0,10) === String(bookingData.date).slice(0,10) && !/cancel/i.test(String(b.status || ''))).length;
     const newBooking = {
+      tokenNumber: `T-${sameDayCount + 1}`,
       _id: `bk-${Date.now()}`,
       bookingId: `OP-BK-${Math.floor(1000 + Math.random() * 9000)}`,
       status: 'Confirmed',

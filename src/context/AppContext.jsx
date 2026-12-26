@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialHospitals, initialDoctors, initialBookings, initialPrescriptions } from '../data/initialData';
+import { DEMO_MODE } from '../utils/validation';
 
 const AppContext = createContext();
 
@@ -28,12 +29,15 @@ export function AppProvider({ children }) {
 
   const [bookings, setBookings] = useState(() => {
     const saved = localStorage.getItem('op_bookings');
-    return saved ? JSON.parse(saved) : initialBookings;
+    if (!saved) return DEMO_MODE ? initialBookings : [];
+    if (DEMO_MODE) return JSON.parse(saved);
+    const demoIds = new Set(initialBookings.map(b => b._id));
+    return JSON.parse(saved).filter(b => !demoIds.has(b._id));
   });
 
   const [prescriptions, setPrescriptions] = useState(() => {
     const saved = localStorage.getItem('op_prescriptions');
-    return saved ? JSON.parse(saved) : initialPrescriptions;
+    return saved ? JSON.parse(saved) : (DEMO_MODE ? initialPrescriptions : []);
   });
 
   // Selected Doctor for Queue Counter (Hospital Portal)
