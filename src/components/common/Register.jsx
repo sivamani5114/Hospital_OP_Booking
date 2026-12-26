@@ -68,7 +68,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
     pincode: '',
     mapsUrl: '',
 
-    // 4. Legal & Verification Documents & Certificate Numbers (1. Hospital Registration, 2. Clinical Establishment, 3. NABH, 4. PAN, 5. GST, 6. Drug License, 7. Biomedical Waste, 8. Fire NOC, 9. Trade License)
+    // 4. Legal & Verification Documents & Certificate Numbers (1. Hospital Registration, 1. Clinical Establishment, 2. NABH, 4. PAN, 4. GST, 6. Drug License, 6. Biomedical Waste, 7. Fire NOC, 8. Trade License)
     regCertificateNo: '',
     regCertificate: '',
     regCertificateName: '',
@@ -97,7 +97,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
     tradeLicenseCert: '',
     tradeLicenseCertName: '',
 
-    // 👨‍💼 Hospital Owner / Authorized Person Verification & Govt ID Numbers
+    // Authorized person fields (section removed from UI)
     authorizedPersonName: '',
     authorizedPersonDesignation: '',
     authorizedPersonAadhaarNo: '',
@@ -755,131 +755,10 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
             {hospStep === 2 && (
               <div className="space-y-3 animate-fadeIn text-xs">
 
-                {/* 👨‍💼 1. Authorized Person Verification */}
-                <div className="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 space-y-3">
-                  <h4 className="font-bold text-cyan-300 text-xs flex items-center justify-between">
-                    <span>👨‍💼 1. Hospital Owner / Authorized Person Verification</span>
-                    <span className="text-[10px] text-cyan-400 font-semibold font-mono">KYC VERIFICATION</span>
-                  </h4>
-
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-slate-400 font-semibold block mb-1">Authorized Person Name *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Dr. Rajesh Kumar"
-                        value={hospitalForm.authorizedPersonName}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, authorizedPersonName: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-400 font-semibold block mb-1">Designation *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Managing Director / Trustee"
-                        value={hospitalForm.authorizedPersonDesignation}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, authorizedPersonDesignation: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Authorized Person Document Uploads (Aadhaar/Govt ID, PAN Card, Authorization Letter) */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-1">
-                    <div>
-                      <label className="text-slate-400 font-semibold block mb-1">Aadhaar / Govt ID *</label>
-                      <input
-                        type="text"
-                        placeholder="Aadhaar No (e.g. 5566 7788 9900)"
-                        value={hospitalForm.authorizedPersonAadhaarNo}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, authorizedPersonAadhaarNo: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white mb-1 font-mono"
-                      />
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setHospitalForm(prev => ({ ...prev, authorizedPersonIdProof: reader.result, authorizedPersonIdName: file.name }));
-                              showToast(`🪪 Aadhaar Uploaded: ${file.name}`, 'success');
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-1.5 text-[11px] text-slate-300 file:bg-cyan-600 file:text-white file:border-0 file:rounded-md file:px-2 file:py-0.5 file:mr-1 file:font-bold"
-                      />
-                      {hospitalForm.authorizedPersonIdName && <span className="text-[10px] text-cyan-400 font-bold block mt-0.5">✓ {hospitalForm.authorizedPersonIdName}</span>}
-                    </div>
-
-                    <div>
-                      <label className="text-slate-400 font-semibold block mb-1">Personal PAN Card *</label>
-                      <input
-                        type="text"
-                        placeholder="Personal PAN (e.g. ABCDE1234F)"
-                        value={hospitalForm.authorizedPersonPanNo}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, authorizedPersonPanNo: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white mb-1 font-mono uppercase"
-                      />
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setHospitalForm(prev => ({ ...prev, authorizedPersonPan: reader.result, authorizedPersonPanName: file.name }));
-                              showToast(`📄 Personal PAN Uploaded: ${file.name}`, 'success');
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-1.5 text-[11px] text-slate-300 file:bg-cyan-600 file:text-white file:border-0 file:rounded-md file:px-2 file:py-0.5 file:mr-1 file:font-bold"
-                      />
-                      {hospitalForm.authorizedPersonPanName && <span className="text-[10px] text-cyan-400 font-bold block mt-0.5">✓ {hospitalForm.authorizedPersonPanName}</span>}
-                    </div>
-
-                    <div>
-                      <label className="text-slate-400 font-semibold block mb-1">Authorization Letter *</label>
-                      <input
-                        type="text"
-                        placeholder="Letter Ref No (e.g. AUTH/2026/09)"
-                        value={hospitalForm.authorizationLetterNo}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, authorizationLetterNo: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-lg p-1.5 text-xs text-white mb-1 font-mono"
-                      />
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setHospitalForm(prev => ({ ...prev, authorizationLetter: reader.result, authorizationLetterName: file.name }));
-                              showToast(`📑 Authorization Letter Uploaded: ${file.name}`, 'success');
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-1.5 text-[11px] text-slate-300 file:bg-cyan-600 file:text-white file:border-0 file:rounded-md file:px-2 file:py-0.5 file:mr-1 file:font-bold"
-                      />
-                      {hospitalForm.authorizationLetterName && <span className="text-[10px] text-cyan-400 font-bold block mt-0.5">✓ {hospitalForm.authorizationLetterName}</span>}
-                    </div>
-                  </div>
-                </div>
-
-                {/* 📑 2. Full Hospital Legal & Compliance Certificates Upload Box */}
+                {/* 📑 1. Full Hospital Legal & Compliance Certificates Upload Box */}
                 <div className="bg-slate-950/80 p-3.5 rounded-2xl border border-slate-800 space-y-3">
                   <h4 className="font-bold text-emerald-300 text-xs flex items-center justify-between">
-                    <span>📑 2. Mandatory & Facility Legal Documents Upload & License Numbers (9 Documents)</span>
+                    <span>📑 1. Mandatory & Facility Legal Documents Upload & License Numbers (8 Documents)</span>
                     <span className="text-[10px] text-emerald-400 font-semibold font-mono">GOVT LICENSES</span>
                   </h4>
 
@@ -915,62 +794,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                   )}
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    {/* 1. Hospital Registration Certificate (Compulsory with Instant AI Verification) */}
-                    <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1.5">
-                      <div className="flex justify-between items-center">
-                        <label className="text-slate-300 font-bold block text-[11px]">1. Hospital Registration Certificate * (Auto-Verified)</label>
-                        {certVerificationData ? (
-                          <span className="text-[10px] text-emerald-400 font-extrabold flex items-center gap-0.5">
-                            <CheckCircle2 className="w-3 h-3" /> VERIFIED
-                          </span>
-                        ) : null}
-                      </div>
-                      <input
-                        type="text"
-                        placeholder="Registration / License Number (e.g. REG-TS-88492)"
-                        value={hospitalForm.regCertificateNo}
-                        onChange={(e) => {
-                          setHospitalForm(prev => ({ ...prev, regCertificateNo: e.target.value }));
-                          if (e.target.value.length >= 5) {
-                            handleAutoVerifyHospitalCert(null, e.target.value);
-                          }
-                        }}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-xs text-white font-mono"
-                      />
-                      <input
-                        type="file"
-                        accept="image/*,.pdf"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setHospitalForm(prev => ({ ...prev, regCertificate: reader.result, regCertificateName: file.name }));
-                              showToast(`📄 Hospital Reg Certificate: ${file.name}`, 'success');
-                              handleAutoVerifyHospitalCert(file, hospitalForm.regCertificateNo);
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg p-1.5 text-[11px] text-slate-300 file:bg-emerald-600 file:text-white file:border-0 file:rounded file:px-2 file:py-0.5 file:mr-1 file:font-bold cursor-pointer"
-                      />
-                      {hospitalForm.regCertificateName && (
-                        <div className="flex items-center justify-between text-[10px] text-emerald-400 font-bold pt-0.5">
-                          <span>✓ {hospitalForm.regCertificateName}</span>
-                          <button
-                            type="button"
-                            onClick={() => handleAutoVerifyHospitalCert(null, hospitalForm.regCertificateNo)}
-                            className="text-cyan-400 hover:underline cursor-pointer flex items-center gap-1"
-                          >
-                            ⚡ Re-Verify Scan
-                          </button>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* 2. Clinical Establishment Registration */}
+                    {/* 1. Clinical Establishment Registration */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">2. Clinical Establishment Certificate</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">1. Clinical Establishment Certificate</label>
                       <input
                         type="text"
                         placeholder="Clinical Est. License No (e.g. CEA/TS/2022/101)"
@@ -997,9 +823,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                       {hospitalForm.clinicalEstablishmentCertName && <span className="text-[10px] text-emerald-400 font-bold block">✓ {hospitalForm.clinicalEstablishmentCertName}</span>}
                     </div>
 
-                    {/* 3. NABH Certificate */}
+                    {/* 2. NABH Certificate */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">3. NABH Accreditation Certificate</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">2. NABH Accreditation Certificate</label>
                       <input
                         type="text"
                         placeholder="NABH Accreditation No (e.g. NABH-2024-H-199)"
@@ -1028,7 +854,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
 
                     {/* 4. Hospital PAN Card */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">4. Hospital Business PAN Card *</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">3. Hospital Business PAN Card *</label>
                       <input
                         type="text"
                         placeholder="Hospital Business PAN (e.g. AABCH1234F)"
@@ -1055,9 +881,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                       {hospitalForm.hospitalPanName && <span className="text-[10px] text-emerald-400 font-bold block">✓ {hospitalForm.hospitalPanName}</span>}
                     </div>
 
-                    {/* 5. GST Certificate */}
+                    {/* 4. GST Certificate */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">5. GST Certificate (If Applicable)</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">4. GST Certificate (If Applicable)</label>
                       <input
                         type="text"
                         placeholder="GSTIN Number (e.g. 36AABCH1234F1Z5)"
@@ -1086,7 +912,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
 
                     {/* 6. Drug License */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">6. Pharmacy Drug License</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">5. Pharmacy Drug License</label>
                       <input
                         type="text"
                         placeholder="Drug License No (e.g. DL/TS/20/4491)"
@@ -1113,9 +939,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                       {hospitalForm.drugLicenseName && <span className="text-[10px] text-emerald-400 font-bold block">✓ {hospitalForm.drugLicenseName}</span>}
                     </div>
 
-                    {/* 7. Biomedical Waste Authorization */}
+                    {/* 6. Biomedical Waste Authorization */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">7. Biomedical Waste Authorization</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">6. Biomedical Waste Authorization</label>
                       <input
                         type="text"
                         placeholder="BMWM Auth No (e.g. TSPCB/BMW/2023/88)"
@@ -1142,9 +968,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                       {hospitalForm.biomedicalWasteAuthName && <span className="text-[10px] text-emerald-400 font-bold block">✓ {hospitalForm.biomedicalWasteAuthName}</span>}
                     </div>
 
-                    {/* 8. Fire Safety Certificate / NOC */}
+                    {/* 7. Fire Safety Certificate / NOC */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1">
-                      <label className="text-slate-300 font-bold block text-[11px]">8. Fire Safety Certificate / NOC</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">7. Fire Safety Certificate / NOC</label>
                       <input
                         type="text"
                         placeholder="Fire NOC No (e.g. FIRE/TS/NOC/2024/991)"
@@ -1171,9 +997,9 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                       {hospitalForm.fireNocCertName && <span className="text-[10px] text-emerald-400 font-bold block">✓ {hospitalForm.fireNocCertName}</span>}
                     </div>
 
-                    {/* 9. Local Municipal / Trade License */}
+                    {/* 8. Local Municipal / Trade License */}
                     <div className="bg-slate-900 p-2.5 rounded-xl border border-slate-800 space-y-1 col-span-1 md:col-span-2">
-                      <label className="text-slate-300 font-bold block text-[11px]">9. Local Municipal / Trade License</label>
+                      <label className="text-slate-300 font-bold block text-[11px]">8. Local Municipal / Trade License</label>
                       <input
                         type="text"
                         placeholder="Trade License No (e.g. GHMC/TRADE/2025/1102)"
@@ -1357,20 +1183,16 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
                   <button
                     type="button"
                     onClick={() => {
-                      // 🔒 Strict Document Verification Audit (All 12 Documents Mandatory Check)
+                      // 🔒 Strict Document Verification Audit (All 8 Documents Mandatory Check)
                       const requiredDocs = [
-                        { key: 'regCertificate', name: '1. Hospital Registration Certificate' },
-                        { key: 'clinicalEstablishmentCert', name: '2. Clinical Establishment Registration Certificate' },
-                        { key: 'nabhCertificate', name: '3. NABH Certificate' },
-                        { key: 'hospitalPan', name: '4. Hospital Business PAN Card' },
-                        { key: 'gstCertificate', name: '5. GST Certificate' },
-                        { key: 'drugLicense', name: '6. Pharmacy Drug License' },
-                        { key: 'biomedicalWasteAuth', name: '7. Biomedical Waste Authorization Certificate' },
-                        { key: 'fireNocCert', name: '8. Fire Safety Certificate / Fire NOC' },
-                        { key: 'tradeLicenseCert', name: '9. Local Municipal / Trade License' },
-                        { key: 'authorizedPersonIdProof', name: 'Owner Aadhaar / Government Photo ID' },
-                        { key: 'authorizedPersonPan', name: 'Owner Personal PAN Card' },
-                        { key: 'authorizationLetter', name: 'Hospital Official Authorization Letter / Proof' }
+                        { key: 'clinicalEstablishmentCert', name: '1. Clinical Establishment Registration Certificate' },
+                        { key: 'nabhCertificate', name: '2. NABH Certificate' },
+                        { key: 'hospitalPan', name: '3. Hospital Business PAN Card' },
+                        { key: 'gstCertificate', name: '4. GST Certificate' },
+                        { key: 'drugLicense', name: '5. Pharmacy Drug License' },
+                        { key: 'biomedicalWasteAuth', name: '6. Biomedical Waste Authorization Certificate' },
+                        { key: 'fireNocCert', name: '7. Fire Safety Certificate / Fire NOC' },
+                        { key: 'tradeLicenseCert', name: '8. Local Municipal / Trade License' }
                       ];
 
                       const missingDoc = requiredDocs.find(doc => !hospitalForm[doc.key]);
