@@ -563,17 +563,6 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
 
                 {/* Reg No & Est Year */}
                 <div className="grid grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-slate-400 font-semibold block mb-1">Hospital Reg. No *</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. REG-TS-88492"
-                      value={hospitalForm.regNo}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, regNo: e.target.value }))}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                      required
-                    />
-                  </div>
 
                   <div>
                     <label className="text-slate-400 font-semibold block mb-1">Established Year</label>
