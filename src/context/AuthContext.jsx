@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useDb } from './DbContext';
 import { sanitizeInput, checkRateLimit, recordFailedAttempt, resetRateLimit, logSecurityEvent } from '../utils/securityEngine';
 import { validateIndianMobile, validateEmail, validatePassword, normalizeIndianMobile } from '../utils/validation';
+import { isBackendConfigured, signUpPatient, signInPatient, signOutBackend, getBackendSessionUser, onBackendAuthChange } from '../services/backendAuth';
 
 const AuthContext = createContext();
 
@@ -29,8 +30,35 @@ export function AuthProvider({ children }) {
     }
   }, [currentUser]);
 
+  // Phase 1: restore Supabase patient session when backend is configured.
+  // When it is not configured this does nothing and local flow is unchanged.
+  useEffect(() => {
+    if (!isBackendConfigured) return undefined;
+    let cancelled = false;
+    getBackendSessionUser().then((backendUser) => {
+      if (!cancelled && backendUser) setCurrentUser(backendUser);
+    }).catch(() => {});
+    const unsubscribe = onBackendAuthChange((backendUser) => {
+      if (backendUser) setCurrentUser(backendUser);
+      else setCurrentUser((prev) => (prev?.backend ? null : prev));
+    });
+    return () => { cancelled = true; unsubscribe(); };
+  }, []);
+
   // LOGIN VALIDATION
-  const login = (phone, password) => {
+  // options.portal === 'patient' + backend configured => Supabase email login.
+  // Hospital/Admin portals keep the existing local login (Phase 1b).
+  const login = async (phone, password, options = {}) => {
+    if (isBackendConfigured && options.portal === 'patient') {
+      const result = await signInPatient(phone, password);
+      if (!result.success) {
+        showToast('❌ ' + (result.error || 'Login failed.'), 'error');
+        return { success: false, error: result.error || 'Login failed.' };
+      }
+      setCurrentUser(result.user);
+      showToast(`✅ Welcome back, ${result.user.fullName || ''}!`, 'success');
+      return { success: true, user: result.user };
+    }
     const cleanPhone = normalizeIndianMobile(phone);
     const cleanPass = (password || '').toString().trim();
 
@@ -68,7 +96,7 @@ export function AuthProvider({ children }) {
   };
 
   // REGISTER USER (With Input Sanitization)
-  const registerUser = (patientData) => {
+  const registerUser = async (patientData) => {
     const cleanFullName = sanitizeInput(patientData.fullName);
     const cleanPhone = sanitizeInput(patientData.phone).replace(/[^0-9]/g, '').slice(-10);
     const cleanEmail = sanitizeInput(patientData.email).toLowerCase();
@@ -82,14 +110,14 @@ export function AuthProvider({ children }) {
     if (!pwCheck.valid) { showToast(`❌ ${pwCheck.error}`, 'error'); return { success: false, error: pwCheck.error }; }
 
     // 1. Phone number unique check
-    const existingPhone = users.find(u => u.phone === cleanPhone);
+    const existingPhone = isBackendConfigured ? null : users.find(u => u.phone === cleanPhone);
     if (existingPhone) {
       showToast('❌ Phone number already registered!', 'error');
       return { success: false, error: 'Phone number already registered.' };
     }
 
     // 2. Email unique check
-    const existingEmail = users.find(u => u.email.toLowerCase() === cleanEmail);
+    const existingEmail = isBackendConfigured ? null : users.find(u => (u.email || '').toLowerCase() === cleanEmail);
     if (existingEmail) {
       showToast('❌ Email address already registered!', 'error');
       return { success: false, error: 'Email address already registered.' };
@@ -99,6 +127,23 @@ export function AuthProvider({ children }) {
     if (patientData.password !== patientData.confirmPassword) {
       showToast('❌ Passwords do not match!', 'error');
       return { success: false, error: 'Passwords do not match.' };
+    }
+
+    if (isBackendConfigured) {
+      const result = await signUpPatient({
+        fullName: cleanFullName, phone: cleanPhone, email: cleanEmail,
+        dateOfBirth: patientData.dateOfBirth, gender: patientData.gender,
+        address: cleanAddress, password: patientData.password,
+      });
+      if (!result.success) {
+        showToast('❌ ' + (result.error || 'Registration failed.'), 'error');
+        return { success: false, error: result.error || 'Registration failed.' };
+      }
+      logSecurityEvent('PATIENT_REGISTERED', `New backend patient account created (${cleanFullName}).`, 'INFO');
+      showToast(result.needsEmailConfirmation
+        ? '✅ Registration successful. Please confirm your email, then login.'
+        : '✅ Registration successful. Please login.', 'success');
+      return { success: true, user: result.user, needsEmailConfirmation: result.needsEmailConfirmation };
     }
 
     const newUser = addUser({
@@ -117,14 +162,17 @@ export function AuthProvider({ children }) {
     return { success: true, user: newUser };
   };
 
-  const logout = () => {
+  const logout = async () => {
+    if (isBackendConfigured && currentUser?.backend) {
+      try { await signOutBackend(); } catch (e) {}
+    }
     setCurrentUser(null);
     showToast('Logged out successfully.', 'info');
   };
 
   return (
     <AuthContext.Provider value={{
-      currentUser, setCurrentUser, login, registerUser, logout, toastMessage, showToast
+      currentUser, setCurrentUser, login, registerUser, logout, toastMessage, showToast, isBackendConfigured
     }}>
       {children}
     </AuthContext.Provider>

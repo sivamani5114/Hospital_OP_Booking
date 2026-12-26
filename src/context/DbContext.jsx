@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialUsers, initialHospitals, initialDoctors, initialBookings } from '../data/database';
 import { DEMO_MODE, validateBookingSlot } from '../utils/validation';
+import { syncAppointmentToBackend } from '../services/backendAppointments';
 
 const DbContext = createContext();
 
@@ -322,6 +323,9 @@ export function DbProvider({ children }) {
       ...bookingData
     };
     setBookings(prev => [newBooking, ...prev]);
+    // Phase 1: fire-and-forget backend sync (no-op without Supabase env /
+    // backend patient session; never blocks the local booking).
+    syncAppointmentToBackend(newBooking).catch(() => {});
     return newBooking;
   };
 
