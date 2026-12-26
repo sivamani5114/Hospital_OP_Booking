@@ -339,7 +339,7 @@ export default function AdminPortal() {
               <h3 className="text-lg font-bold text-white flex items-center gap-2">
                 <MessageCircle className="w-5 h-5 text-emerald-400" /> WhatsApp OTP Dispatch Logs (+91 {ADMIN_PHONE_NUMBER})
               </h3>
-              <p className="text-xs text-slate-400">Super Admin Private Audit Logs for WhatsApp OTP dispatches to users & hospitals.</p>
+              <p className="text-xs text-slate-400">Audit log of WhatsApp OTP dispatches. OTP values are never stored or shown.</p>
             </div>
           </div>
 
@@ -350,7 +350,7 @@ export default function AdminPortal() {
                   <th className="p-3.5">Log ID</th>
                   <th className="p-3.5">Admin Dispatcher</th>
                   <th className="p-3.5">Target Recipient Phone</th>
-                  <th className="p-3.5">Dispatched OTP Code</th>
+                  <th className="p-3.5">OTP</th>
                   <th className="p-3.5">Dispatch Time</th>
                   <th className="p-3.5">Status</th>
                 </tr>
@@ -362,7 +362,7 @@ export default function AdminPortal() {
                       <td className="p-3.5 font-mono text-slate-400">{log.id}</td>
                       <td className="p-3.5 font-bold text-cyan-400">+91 {log.sender}</td>
                       <td className="p-3.5 font-bold text-white">+91 {log.recipient}</td>
-                      <td className="p-3.5 font-mono font-extrabold text-amber-400 tracking-wider">{log.code}</td>
+                      <td className="p-3.5 font-mono font-extrabold text-slate-500 tracking-wider">•••••• (hidden)</td>
                       <td className="p-3.5 text-slate-400">{log.timestamp}</td>
                       <td className="p-3.5">
                         <span className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2 py-0.5 rounded-full text-[10px] font-bold">
