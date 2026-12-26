@@ -21,7 +21,6 @@ export function sendWhatsAppOtpToUser(recipientPhone, otpCode) {
     id: `wa-${Date.now()}`,
     sender: ADMIN_PHONE_NUMBER,
     recipient: cleanPhone,
-    code: otpCode,
     status: 'SENT_TO_WHATSAPP',
     timestamp: new Date().toLocaleTimeString()
   };
@@ -32,11 +31,11 @@ export function sendWhatsAppOtpToUser(recipientPhone, otpCode) {
   return {
     success: true,
     recipient: cleanPhone,
-    otpCode: otpCode,
     waUrl: waUrl
   };
 }
 
 export function getWaOtpLogs() {
-  return JSON.parse(localStorage.getItem('op_wa_otp_logs') || '[]');
+  // Strip OTP values from any previously stored logs; never expose codes.
+  return JSON.parse(localStorage.getItem('op_wa_otp_logs') || '[]').map(({ code, otp, otpCode, ...rest }) => rest);
 }

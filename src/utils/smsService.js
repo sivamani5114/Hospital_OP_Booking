@@ -18,7 +18,6 @@ export async function sendRealFast2SMS(recipientPhone, otpCode, onStatus) {
   const logRecord = {
     id: `sms-${Date.now()}`,
     recipient: cleanPhone,
-    code: otpCode,
     status: 'PENDING',
     route: '-',
     requestId: '-',

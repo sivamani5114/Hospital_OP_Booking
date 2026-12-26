@@ -1,4 +1,4 @@
-﻿// Master list of all major Indian & Regional Cities (Telangana, Andhra Pradesh, and National Hubs)
+// Master list of all major Indian & Regional Cities (Telangana, Andhra Pradesh, and National Hubs)
 export const ALL_INDIAN_CITIES = [
   // Top Metros & State Capitals
   'Hyderabad',
@@ -142,7 +142,9 @@ export const ALL_INDIAN_CITIES = [
   'Guwahati'
 ];
 
+// Cities that actually have hospitals on the platform (for search filters
+// and counts). ALL_INDIAN_CITIES remains available for registration forms.
 export const getCombinedCities = (hospitals = []) => {
   const registeredCities = hospitals.map(h => h.city?.trim()).filter(Boolean);
-  return Array.from(new Set([...ALL_INDIAN_CITIES, ...registeredCities])).sort((a, b) => a.localeCompare(b));
+  return Array.from(new Set(registeredCities)).sort((a, b) => a.localeCompare(b));
 };
