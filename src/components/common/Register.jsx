@@ -166,7 +166,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
     }
   };
 
-  const handlePatientSubmit = (e) => {
+  const handlePatientSubmit = async (e) => {
     e.preventDefault();
 
     const phoneCheck = validateIndianMobile(patientForm.phone);
@@ -180,7 +180,7 @@ export default function Register({ onGoToLogin, initialRegType = 'PATIENT' }) {
       return;
     }
 
-    const result = registerUser(patientForm);
+    const result = await registerUser(patientForm);
     if (result.success) {
       setTimeout(() => onGoToLogin(), 1500);
     }
