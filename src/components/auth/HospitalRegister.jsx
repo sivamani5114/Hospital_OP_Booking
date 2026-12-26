@@ -357,17 +357,6 @@ export default function HospitalRegister({ onGoToLogin, onGoToPatientRegister })
 
                   {/* Reg No & Est Year */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                    <div className="w-full">
-                      <label className="text-slate-300 font-semibold block mb-1.5">Hospital Reg. No *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. REG-TS-88492"
-                        value={hospitalForm.regNo}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, regNo: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-emerald-500 shadow-sm"
-                        required
-                      />
-                    </div>
 
                     <div className="w-full">
                       <label className="text-slate-300 font-semibold block mb-1.5">Established Year</label>
