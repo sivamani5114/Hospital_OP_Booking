@@ -15,9 +15,12 @@ import HospitalPortal from './components/hospital/HospitalPortal';
 import AdminPortal from './components/admin/AdminPortal';
 
 import ErrorBoundary from './components/common/ErrorBoundary';
+import LegalPages from './components/common/LegalPages';
+import BottomNav from './components/common/BottomNav';
 
 function MainApp() {
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
+  const [legalPage, setLegalPage] = useState(null);
   
   // Read Portal Type from Environment Variable or URL Query
   const getAppPortalMode = () => {
@@ -60,7 +63,9 @@ function MainApp() {
         />
         <Toast />
 
-        {!currentUser ? (
+        {legalPage ? (
+          <LegalPages initialPage={legalPage} onBack={() => setLegalPage(null)} />
+        ) : !currentUser ? (
           <div className="flex-1 flex flex-col w-full">
             {authView === 'PORTAL_SELECT' && (
               <main className="w-full px-3 sm:px-6 lg:px-8 py-4 sm:py-8 flex-1 flex items-center justify-center">
@@ -123,31 +128,45 @@ function MainApp() {
             {currentUser.role === 'HOSPITAL' && <HospitalPortal />}
             {currentUser.role === 'ADMIN' && <AdminPortal />}
             {currentUser.role !== 'USER' && currentUser.role !== 'HOSPITAL' && currentUser.role !== 'ADMIN' && (
-              <AdminPortal />
+              <div className="max-w-md mx-auto bg-white border border-slate-200 rounded-3xl p-8 text-center space-y-3">
+                <p className="font-bold text-slate-900">Account role not recognised.</p>
+                <p className="text-sm text-slate-600">Please logout and login again, or contact support.</p>
+                <button type="button" onClick={logout} className="px-4 py-2 bg-cyan-600 text-white rounded-xl text-sm font-bold cursor-pointer">Logout</button>
+              </div>
             )}
           </main>
         )}
       </div>
 
-      {authView === 'PORTAL_SELECT' && (
+      {(
         <footer className="border-t border-slate-200 bg-white/90 backdrop-blur-sm py-4 text-xs text-slate-500 w-full">
           <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2.5">
             <div className="flex items-center gap-2.5">
               <span className="font-semibold text-slate-700">© 2026 CarePulse OP</span>
               <span className="text-slate-300">•</span>
-              <span>Enterprise Hospital OP Booking Platform</span>
+              <span>Hospital OP Booking Platform</span>
             </div>
             <div className="flex items-center gap-3 text-slate-600 font-medium">
               <span className="inline-flex items-center gap-1.5 text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full text-[11px] font-semibold">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                All Systems Operational
+                Online Booking
               </span>
               <span className="hidden md:inline text-slate-400">|</span>
-              <span className="hidden md:inline text-slate-500">v2.4</span>
+              <button type="button" onClick={() => setLegalPage('privacy')} className="hover:text-cyan-700 cursor-pointer font-semibold">Privacy</button>
+              <button type="button" onClick={() => setLegalPage('terms')} className="hover:text-cyan-700 cursor-pointer font-semibold">Terms</button>
+              <button type="button" onClick={() => setLegalPage('refund')} className="hover:text-cyan-700 cursor-pointer font-semibold">Refunds</button>
+              <button type="button" onClick={() => setLegalPage('contact')} className="hover:text-cyan-700 cursor-pointer font-semibold">Contact</button>
             </div>
           </div>
         </footer>
       )}
+        <BottomNav
+          currentUser={currentUser}
+          authView={authView}
+          onNavigate={(view) => { setLegalPage(null); setAuthView(view); }}
+          onLegal={(page) => setLegalPage(page)}
+          onLogout={logout}
+        />
     </div>
   );
 }
