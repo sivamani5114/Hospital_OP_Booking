@@ -47,8 +47,9 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
   };
 
 
-  const isPhoneValid = phone.length === 10 && /^[6-9]\d{9}$/.test(phone);
-  const isPhoneInvalidStart = phone.length > 0 && !/^[6-9]/.test(phone);
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim());
+  const isPhoneValid = !isBackendConfigured && phone.length === 10 && /^[6-9]\d{9}$/.test(phone);
+  const isPhoneInvalidStart = !isBackendConfigured && phone.length > 0 && !/^[6-9]/.test(phone);
 
   return (
     <div className="min-h-[calc(100vh-65px)] flex-1 flex flex-col md:flex-row items-stretch w-full bg-white animate-fadeIn">
@@ -150,7 +151,13 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs text-slate-700 font-semibold">{isBackendConfigured ? 'Email Address' : 'Mobile Number'}</label>
-                {isPhoneValid ? (
+                {isBackendConfigured ? (
+                  isEmailValid ? (
+                    <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                      <CheckCircle2 className="w-3.5 h-3.5" /> Valid email
+                    </span>
+                  ) : null
+                ) : isPhoneValid ? (
                   <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                     <CheckCircle2 className="w-3.5 h-3.5" /> Valid number
                   </span>
