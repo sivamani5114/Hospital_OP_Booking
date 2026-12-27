@@ -21,7 +21,7 @@ export default function BottomNav({ currentUser, authView, onNavigate, onLegal, 
       {!currentUser ? (
         <>
           {item('home', 'Home', Home, () => onNavigate('PORTAL_SELECT'), authView === 'PORTAL_SELECT')}
-          {item('patient', 'Patient', User, () => onNavigate('USER_LOGIN'), authView === 'USER_LOGIN')}
+          {item('user', 'User', User, () => onNavigate('USER_LOGIN'), authView === 'USER_LOGIN')}
           {item('hospital', 'Hospital', Building2, () => onNavigate('HOSPITAL_LOGIN'), authView === 'HOSPITAL_LOGIN')}
           {item('help', 'Help', HelpCircle, () => onLegal('contact'), false)}
         </>

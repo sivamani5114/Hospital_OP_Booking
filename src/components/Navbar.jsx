@@ -43,7 +43,7 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
               </h1>
               <p className="text-[11px] text-slate-500 hidden sm:block font-medium mt-0.5">
                 {appPortalMode === 'PATIENT'
-                  ? 'Online Patient OP Booking Network'
+                  ? 'Online User OP Booking Network'
                   : appPortalMode === 'HOSPITAL'
                   ? 'Hospital OP Queue & Doctor Management'
                   : appPortalMode === 'ADMIN'
@@ -85,7 +85,7 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
 
   const roleConfig =
     currentUser.role === 'USER'
-      ? { label: 'Patient', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200', grad: 'from-cyan-500 to-blue-600', icon: 'text-cyan-700' }
+      ? { label: 'User', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200', grad: 'from-cyan-500 to-blue-600', icon: 'text-cyan-700' }
       : currentUser.role === 'HOSPITAL'
       ? { label: 'Hospital Desk', badge: 'bg-emerald-50 text-emerald-800 border-emerald-200', grad: 'from-emerald-500 to-teal-600', icon: 'text-emerald-700' }
       : { label: 'Super Admin', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', grad: 'from-indigo-500 to-violet-600', icon: 'text-indigo-700' };

@@ -66,7 +66,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
             </div>
             <div>
               <span className="text-white font-extrabold text-xl font-outfit tracking-tight block leading-none">CarePulse OP</span>
-              <span className="text-[10px] font-bold text-cyan-200 uppercase tracking-widest mt-1 block">Patient Portal</span>
+              <span className="text-[10px] font-bold text-cyan-200 uppercase tracking-widest mt-1 block">User Portal</span>
             </div>
           </div>
 
@@ -101,7 +101,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
 
         <div className="text-[11px] text-cyan-100/85 border-t border-white/15 pt-4 relative z-10 flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-cyan-200 shrink-0" />
-          <span>CarePulse OP Patient Portal</span>
+          <span>CarePulse OP User Portal</span>
         </div>
       </div>
 
@@ -125,7 +125,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
                 onClick={onGoToRegister}
                 className="text-xs font-bold text-cyan-700 hover:text-cyan-900 hover:underline cursor-pointer"
               >
-                New Patient? Register →
+                New User? Register →
               </button>
             )}
           </div>
@@ -135,7 +135,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
             <div className="w-11 h-11 rounded-2xl bg-cyan-50 border border-cyan-200 flex items-center justify-center mb-2 text-cyan-700">
               <User className="w-5 h-5" />
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">Patient Sign In</h2>
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 font-outfit">User Sign In</h2>
             <p className="text-xs sm:text-sm text-slate-500">{isBackendConfigured ? 'Enter your registered email and password to continue.' : 'Enter your registered mobile number and password to continue.'}</p>
           </div>
 
@@ -226,7 +226,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
               type="submit"
               className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-bold py-3 rounded-xl text-sm shadow-lg shadow-cyan-600/20 flex items-center justify-center gap-2 active:scale-[0.99] transition-all cursor-pointer"
             >
-              Sign In to Patient Portal <ArrowRight className="w-4 h-4" />
+              Sign In to User Portal <ArrowRight className="w-4 h-4" />
             </button>
           </form>
 
