@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDb } from '../../context/DbContext';
 import { validateIndianMobile } from '../../utils/validation';
+import { ALL_INDIAN_CITIES } from '../../utils/citiesData';
 import {
   Building2, ArrowLeft, CheckCircle2, ShieldCheck,
   MapPin, Settings, Lock, Info
@@ -305,12 +306,18 @@ export default function HospitalRegister({ onGoToLogin }) {
                     <label className="text-slate-700 font-semibold block mb-1.5">City *</label>
                     <input
                       type="text"
-                      placeholder="e.g. Hyderabad / Vijayawada"
+                      list="ap-india-cities"
+                      placeholder="e.g. Vijayawada / Guntur / Tirupati"
                       value={hospitalForm.city}
                       onChange={(e) => setHospitalForm(prev => ({ ...prev, city: e.target.value }))}
                       className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
                       required
                     />
+                    <datalist id="ap-india-cities">
+                      {ALL_INDIAN_CITIES.map((city) => (
+                        <option key={city} value={city} />
+                      ))}
+                    </datalist>
                   </div>
 
                   <div>
