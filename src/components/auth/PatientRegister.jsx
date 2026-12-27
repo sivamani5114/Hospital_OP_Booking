@@ -19,7 +19,10 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
   const [errors, setErrors] = useState({});
 
   const clearFieldError = (field) => {
-    setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
+    setErrors((prev) => {
+      if (!prev[field] && !prev.submit) return prev;
+      return { ...prev, [field]: '', submit: '' };
+    });
   };
 
   // Handle Patient Registration Submit
@@ -185,7 +188,11 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                     }}
                     className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.email ? 'border-rose-500' : 'border-slate-800'}`}
                   />
-                  {errors.email && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.email}</p>}
+                  {errors.email ? (
+                    <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.email}</p>
+                  ) : (
+                    <p className="text-[11px] text-slate-400 mt-1">Use a valid email address (e.g. Gmail or Outlook) for sign in.</p>
+                  )}
                 </div>
               </div>
 

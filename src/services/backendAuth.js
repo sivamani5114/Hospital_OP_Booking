@@ -62,13 +62,36 @@ export async function fetchProfile(authUser) {
   return profile;
 }
 
+function mapAuthError(rawMessage) {
+  const msg = String(rawMessage || '');
+  if (/rate limit/i.test(msg)) {
+    return 'Email limit reached (Supabase free tier allows only a few signup emails/hour). Please wait and try again, or turn off Confirm Email / configure Custom SMTP in Supabase Auth settings.';
+  }
+  if (/already registered|already exists|user_already_exists/i.test(msg)) {
+    return 'This email address is already registered. Please sign in instead.';
+  }
+  if (/email address.*invalid|invalid.*email/i.test(msg)) {
+    return 'This email address was rejected by the server. Please enter a real email address (e.g. Gmail/Outlook).';
+  }
+  if (/email not confirmed/i.test(msg)) {
+    return 'Your email is not confirmed yet. Check your inbox/spam folder for the confirmation link, or turn off Confirm Email in Supabase Auth settings.';
+  }
+  if (/invalid login credentials/i.test(msg)) {
+    return 'Incorrect email or password.';
+  }
+  return msg || 'Authentication failed. Please try again.';
+}
+
 export async function signUpPatient(patientData) {
   const supabase = await getSupabase();
   if (!isBackendConfigured) return { success: false, backendConfigured: false };
+  const email = String(patientData.email || '').trim().toLowerCase();
+  const redirectTo = typeof window !== 'undefined' ? `${window.location.origin}/login` : undefined;
   const { data, error } = await supabase.auth.signUp({
-    email: patientData.email.trim().toLowerCase(),
+    email,
     password: patientData.password,
     options: {
+      ...(redirectTo ? { emailRedirectTo: redirectTo } : {}),
       data: {
         full_name: patientData.fullName,
         mobile: patientData.phone,
@@ -79,7 +102,12 @@ export async function signUpPatient(patientData) {
       },
     },
   });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mapAuthError(error.message) };
+  // Supabase returns an empty identities array when email confirmation is ON
+  // and the email already belongs to an existing account (prevents user enumeration).
+  if (Array.isArray(data?.user?.identities) && data.user.identities.length === 0) {
+    return { success: false, error: 'This email address is already registered. Please sign in instead.' };
+  }
   // If email confirmation is ON, there is no session yet; profile is created
   // on first login from the metadata above. If OFF, we have a session now.
   let profile = null;
@@ -105,7 +133,7 @@ export async function signInPatient(identifier, password) {
     };
   }
   const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) return { success: false, error: error.message };
+  if (error) return { success: false, error: mapAuthError(error.message) };
   const profile = await fetchProfile(data.user);
   return { success: true, user: toAppUser(profile, data.user) };
 }

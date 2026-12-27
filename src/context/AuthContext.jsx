@@ -160,7 +160,7 @@ export function AuthProvider({ children }) {
   const registerUser = async (patientData) => {
     const cleanFullName = sanitizeInput(patientData.fullName);
     const cleanPhone = sanitizeInput(patientData.phone).replace(/[^0-9]/g, '').slice(-10);
-    const cleanEmail = sanitizeInput(patientData.email).toLowerCase();
+    const cleanEmail = String(patientData.email || '').trim().toLowerCase();
     const cleanAddress = sanitizeInput(patientData.address);
 
     const phoneCheck = validateIndianMobile(cleanPhone);
