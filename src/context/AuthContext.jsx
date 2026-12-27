@@ -6,8 +6,48 @@ import { isBackendConfigured, signUpPatient, signInPatient, signOutBackend, getB
 
 const AuthContext = createContext();
 
+// Disposable testing-only accounts (NEVER use personal/real passwords here).
+// Shown ONLY when no real Supabase backend is configured.
+export const TEST_ACCOUNTS = {
+  USER: {
+    _id: 'test-user-1',
+    patientId: 'CP-USR-0001',
+    fullName: 'Demo User',
+    phone: '9876543210',
+    email: 'demo.user@carepulse.local',
+    dateOfBirth: '1998-05-15',
+    gender: 'Male',
+    address: 'Hyderabad',
+    password: 'DemoUser@123',
+    role: 'USER',
+  },
+  HOSPITAL: {
+    _id: 'test-hosp-1',
+    fullName: 'Apollo Hospital Desk',
+    phone: '9123456789',
+    email: 'demo.hospital@carepulse.local',
+    dateOfBirth: '1990-01-01',
+    gender: 'Male',
+    address: 'Jubilee Hills, Hyderabad',
+    password: 'DemoHosp@123',
+    role: 'HOSPITAL',
+    hospitalId: 'hosp-1',
+  },
+  ADMIN: {
+    _id: 'test-admin-1',
+    fullName: 'Test Administrator',
+    phone: '9000000001',
+    email: 'demo.admin@carepulse.local',
+    dateOfBirth: '1988-01-01',
+    gender: 'Male',
+    address: 'CarePulse Testing HQ',
+    password: 'DemoAdmin@123',
+    role: 'ADMIN',
+  },
+};
+
 export function AuthProvider({ children }) {
-  const { users, addUser } = useDb();
+  const { users, addUser, updateUser } = useDb();
 
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = localStorage.getItem('op_auth_user');
@@ -180,9 +220,39 @@ export function AuthProvider({ children }) {
     showToast('Logged out successfully.', 'info');
   };
 
+  const ensureTestAccount = (role, autoLogin = false) => {
+    if (isBackendConfigured) return null;
+    const preset = TEST_ACCOUNTS[role];
+    if (!preset) return null;
+
+    let account = (users || []).find(u => u.phone === preset.phone);
+    if (!account) {
+      account = addUser({ ...preset });
+    } else if (!account.password || account.status !== 'ACTIVE' || (preset.hospitalId && account.hospitalId !== preset.hospitalId)) {
+      const patch = {
+        password: preset.password,
+        status: 'ACTIVE',
+        role: preset.role,
+        ...(preset.hospitalId ? { hospitalId: preset.hospitalId } : {}),
+      };
+      updateUser(account._id, patch);
+      account = { ...account, ...patch };
+    }
+
+    if (autoLogin) {
+      resetRateLimit(preset.phone);
+      const { password: _pw, ...safeUser } = account;
+      setCurrentUser(safeUser);
+      logSecurityEvent('AUTH_LOGIN_SUCCESS', `Testing account [${safeUser.fullName}] signed in as ${safeUser.role}.`, 'INFO');
+      showToast(`✅ Signed in as ${safeUser.fullName} (Testing)`, 'success');
+    }
+
+    return { phone: preset.phone, password: preset.password };
+  };
+
   return (
     <AuthContext.Provider value={{
-      currentUser, setCurrentUser, login, registerUser, logout, toastMessage, showToast, isBackendConfigured
+      currentUser, setCurrentUser, login, registerUser, logout, ensureTestAccount, toastMessage, showToast, isBackendConfigured
     }}>
       {children}
     </AuthContext.Provider>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth, TEST_ACCOUNTS } from '../../context/AuthContext';
 import {
   ShieldCheck, Lock, ArrowLeft, ArrowRight, KeyRound, CheckCircle2,
   Building2, Stethoscope, ShieldAlert, BarChart3,
@@ -8,7 +8,7 @@ import {
 import ForgotPasswordModal from './ForgotPasswordModal';
 
 export default function AdminLogin({ onGoBack, onBackToPortals }) {
-  const { login } = useAuth();
+  const { login, ensureTestAccount, isBackendConfigured } = useAuth();
 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -213,6 +213,48 @@ export default function AdminLogin({ onGoBack, onBackToPortals }) {
               setPassword(newPwd);
             }}
           />
+
+          {!isBackendConfigured && (
+            <div className="pt-4 border-t border-slate-100">
+              <div className="bg-indigo-50/80 p-3.5 rounded-2xl border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="text-left">
+                  <span className="text-xs text-indigo-900 font-bold flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5 text-indigo-700" /> Admin Testing Access
+                  </span>
+                  <span className="text-[11px] text-indigo-800/80 font-mono block mt-0.5 tabular-nums">
+                    +91 {TEST_ACCOUNTS.ADMIN.phone} · {TEST_ACCOUNTS.ADMIN.password}
+                  </span>
+                </div>
+
+                <div className="flex items-center gap-2 w-full sm:w-auto">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const creds = ensureTestAccount('ADMIN', false);
+                      if (creds) {
+                        setFormError('');
+                        setPhone(creds.phone);
+                        setPassword(creds.password);
+                      }
+                    }}
+                    className="flex-1 sm:flex-none px-3 py-2 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 rounded-xl text-xs font-semibold cursor-pointer transition-all inline-flex items-center justify-center gap-1"
+                  >
+                    <FileEdit className="w-3.5 h-3.5" /> Fill
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormError('');
+                      ensureTestAccount('ADMIN', true);
+                    }}
+                    className="flex-1 sm:flex-none px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow-sm cursor-pointer transition-all inline-flex items-center justify-center gap-1"
+                  >
+                    <Zap className="w-3.5 h-3.5" /> Try Demo
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
 
         </div>
       </div>
