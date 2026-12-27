@@ -8,7 +8,7 @@ import {
 import ForgotPasswordModal from './ForgotPasswordModal';
 
 export default function AdminLogin({ onGoBack, onBackToPortals }) {
-  const { login, ensureTestAccount, isBackendConfigured } = useAuth();
+  const { login, ensureTestAccount } = useAuth();
 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -214,8 +214,7 @@ export default function AdminLogin({ onGoBack, onBackToPortals }) {
             }}
           />
 
-          {!isBackendConfigured && (
-            <div className="pt-4 border-t border-slate-100">
+          <div className="pt-4 border-t border-slate-100">
               <div className="bg-indigo-50/80 p-3.5 rounded-2xl border border-indigo-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-left">
                   <span className="text-xs text-indigo-900 font-bold flex items-center gap-1.5">
@@ -254,7 +253,6 @@ export default function AdminLogin({ onGoBack, onBackToPortals }) {
                 </div>
               </div>
             </div>
-          )}
 
         </div>
       </div>

@@ -11,27 +11,37 @@ import { isBackendConfigured } from '../../lib/supabaseClient';
 export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister }) {
   const { login, ensureTestAccount } = useAuth();
 
+  // Default to Mobile (+91) login; show Email (Cloud / Supabase) toggle when backend is connected.
+  const [loginMode, setLoginMode] = useState('MOBILE'); // 'MOBILE' | 'EMAIL'
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
   const [showForgotPassword, setShowForgotPassword] = useState(false);
 
+  const isEmailMode = isBackendConfigured && loginMode === 'EMAIL';
+
   const handleBack = () => {
     if (onBackToPortals) onBackToPortals();
     else if (onGoBack) onGoBack();
   };
 
+  const handleModeSwitch = (mode) => {
+    setLoginMode(mode);
+    setPhone('');
+    setPassword('');
+    setFormError('');
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     setFormError('');
-    if (isBackendConfigured) {
-      // Backend (Supabase) patient login uses registered email + password.
+    if (isEmailMode) {
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim())) {
         setFormError('Please enter your registered email address.');
         return;
       }
-      login(phone.trim(), password, { portal: 'patient' });
+      login(phone.trim(), password, { portal: 'patient', mode: 'email' });
       return;
     }
     const cleanPhone = phone.replace(/\D/g, '');
@@ -43,13 +53,12 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
       setFormError('Indian mobile numbers must start with 6, 7, 8, or 9.');
       return;
     }
-    login(cleanPhone, password, { portal: 'patient' });
+    login(cleanPhone, password, { portal: 'patient', mode: 'local' });
   };
 
-
   const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(phone.trim());
-  const isPhoneValid = !isBackendConfigured && phone.length === 10 && /^[6-9]\d{9}$/.test(phone);
-  const isPhoneInvalidStart = !isBackendConfigured && phone.length > 0 && !/^[6-9]/.test(phone);
+  const isPhoneValid = !isEmailMode && phone.length === 10 && /^[6-9]\d{9}$/.test(phone);
+  const isPhoneInvalidStart = !isEmailMode && phone.length > 0 && !/^[6-9]/.test(phone);
 
   return (
     <div className="min-h-[calc(100vh-65px)] flex-1 flex flex-col md:flex-row items-stretch w-full bg-white animate-fadeIn">
@@ -146,12 +155,39 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
             </div>
           )}
 
+          {isBackendConfigured && (
+            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+              <button
+                type="button"
+                onClick={() => handleModeSwitch('MOBILE')}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  !isEmailMode
+                    ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Mobile (+91)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleModeSwitch('EMAIL')}
+                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  isEmailMode
+                    ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
+                    : 'text-slate-600 hover:text-slate-900'
+                }`}
+              >
+                Email (Cloud)
+              </button>
+            </div>
+          )}
+
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs text-slate-700 font-semibold">{isBackendConfigured ? 'Email Address' : 'Mobile Number'}</label>
-                {isBackendConfigured ? (
+                <label className="text-xs text-slate-700 font-semibold">{isEmailMode ? 'Email Address' : 'Mobile Number'}</label>
+                {isEmailMode ? (
                   isEmailValid ? (
                     <span className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
                       <CheckCircle2 className="w-3.5 h-3.5" /> Valid email
@@ -169,22 +205,22 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
               </div>
 
               <div className="relative flex items-center">
-                {!isBackendConfigured && (
+                {!isEmailMode && (
                 <div className="absolute left-3.5 flex items-center gap-1.5 text-slate-600 font-semibold text-xs select-none pointer-events-none border-r border-slate-200 pr-2.5">
                   <span className="font-mono text-slate-700">+91</span>
                 </div>
                 )}
                 <input
-                  type={isBackendConfigured ? 'email' : 'tel'}
-                  inputMode={isBackendConfigured ? 'email' : 'numeric'}
-                  maxLength={isBackendConfigured ? 120 : 10}
-                  placeholder={isBackendConfigured ? 'you@example.com' : '9876543210'}
+                  type={isEmailMode ? 'email' : 'tel'}
+                  inputMode={isEmailMode ? 'email' : 'numeric'}
+                  maxLength={isEmailMode ? 120 : 10}
+                  placeholder={isEmailMode ? 'you@example.com' : '9876543210'}
                   value={phone}
                   onChange={(e) => {
                     setFormError('');
-                    setPhone(isBackendConfigured ? e.target.value : e.target.value.replace(/\D/g, '').slice(0, 10));
+                    setPhone(isEmailMode ? e.target.value : e.target.value.replace(/\D/g, '').slice(0, 10));
                   }}
-                  className={`w-full bg-white border border-slate-300 rounded-xl ${isBackendConfigured ? 'pl-4' : 'pl-16'} pr-4 py-3 text-sm text-slate-900 font-mono tracking-wider outline-none transition-all`}
+                  className={`w-full bg-white border border-slate-300 rounded-xl ${isEmailMode ? 'pl-4' : 'pl-16'} pr-4 py-3 text-sm text-slate-900 font-mono tracking-wider outline-none transition-all`}
                   required
                 />
               </div>
@@ -240,7 +276,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
             }}
           />
 
-          {!isBackendConfigured && (
+          {!isEmailMode && (
             <div className="pt-4 border-t border-slate-100">
               <div className="bg-cyan-50/80 p-3.5 rounded-2xl border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-left">

@@ -8,7 +8,7 @@ import {
 import ForgotPasswordModal from './ForgotPasswordModal';
 
 export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegister }) {
-  const { login, ensureTestAccount, isBackendConfigured } = useAuth();
+  const { login, ensureTestAccount } = useAuth();
 
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -221,8 +221,7 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
             }}
           />
 
-          {!isBackendConfigured && (
-            <div className="pt-4 border-t border-slate-100">
+          <div className="pt-4 border-t border-slate-100">
               <div className="bg-emerald-50/80 p-3.5 rounded-2xl border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="text-left">
                   <span className="text-xs text-emerald-900 font-bold flex items-center gap-1.5">
@@ -261,7 +260,6 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
                 </div>
               </div>
             </div>
-          )}
 
         </div>
       </div>

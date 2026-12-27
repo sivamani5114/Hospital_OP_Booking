@@ -89,7 +89,7 @@ export function AuthProvider({ children }) {
   // options.portal === 'patient' + backend configured => Supabase email login.
   // Hospital/Admin portals keep the existing local login (Phase 1b).
   const login = async (phone, password, options = {}) => {
-    if (isBackendConfigured && options.portal === 'patient') {
+    if (isBackendConfigured && options.portal === 'patient' && options.mode !== 'local') {
       const result = await signInPatient(phone, password);
       if (!result.success) {
         showToast('❌ ' + (result.error || 'Login failed.'), 'error');
@@ -221,7 +221,6 @@ export function AuthProvider({ children }) {
   };
 
   const ensureTestAccount = (role, autoLogin = false) => {
-    if (isBackendConfigured) return null;
     const preset = TEST_ACCOUNTS[role];
     if (!preset) return null;
 
