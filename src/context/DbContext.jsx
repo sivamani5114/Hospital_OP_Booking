@@ -16,7 +16,34 @@ const safeReadArray = (key, fallback = []) => {
   }
 };
 
+// One-time browser purge for doctors, patients/users, and OP bookings.
+// Runs before state initialization so existing UI stays intact with 0 old records.
+const CLEAR_FLAG = 'carepulse_cleared_dpu_v1';
+const runOneTimeDataClear = () => {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) return;
+    if (localStorage.getItem(CLEAR_FLAG) === 'done') return;
+    [
+      'op_db_doctors',
+      'op_db_users',
+      'op_db_bookings',
+      'op_db_reviews',
+      'op_db_notifications',
+      'op_db_prescriptions',
+      'op_doctors',
+      'op_bookings',
+      'op_prescriptions',
+      'op_auth_user',
+    ].forEach((k) => localStorage.removeItem(k));
+    localStorage.setItem(CLEAR_FLAG, 'done');
+  } catch {
+    // Ignore storage errors
+  }
+};
+
 export function DbProvider({ children }) {
+  runOneTimeDataClear();
+
   // Purge legacy OTP dispatch logs that stored plaintext codes (once).
   useEffect(() => {
     try {
