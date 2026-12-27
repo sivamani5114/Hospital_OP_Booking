@@ -3,12 +3,12 @@ import { useAuth } from '../context/AuthContext';
 import { useDb } from '../context/DbContext';
 import { useLanguage } from '../context/LanguageContext';
 import NotificationBell from './common/NotificationBell';
-import { Stethoscope, LogOut, Globe, ShieldCheck } from 'lucide-react';
+import { Stethoscope, Globe, ShieldCheck } from 'lucide-react';
 
 export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) {
-  const { currentUser, logout } = useAuth();
+  const { currentUser } = useAuth();
   const { lastLiveSync } = useDb();
-  const { language, toggleLanguage, t } = useLanguage();
+  const { language, toggleLanguage } = useLanguage();
 
   const accent =
     appPortalMode === 'HOSPITAL'
@@ -141,15 +141,6 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
             <Globe className="w-3.5 h-3.5 text-indigo-600" />
             <span className="hidden sm:inline">{language === 'EN' ? 'తె Telugu' : 'EN English'}</span>
             <span className="sm:hidden">{language === 'EN' ? 'తె' : 'EN'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={logout}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition-all cursor-pointer shadow-sm"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{t('logout')}</span>
           </button>
         </div>
       </div>
