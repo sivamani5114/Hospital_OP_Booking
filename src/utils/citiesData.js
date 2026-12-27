@@ -1,92 +1,139 @@
-// Master list of all major Indian Cities + Comprehensive Andhra Pradesh Cities & Towns (All 26 Districts)
+// Master list of all major Indian Cities + Official Andhra Pradesh Corporations, Municipalities & Nagar Panchayats
 export const AP_CITIES_AND_TOWNS = [
-  // Srikakulam District
-  'Srikakulam', 'Amadalavalasa', 'Ichchapuram', 'Palasa-Kasibugga', 'Narasannapeta',
-  'Tekkali', 'Rajam', 'Sompeta', 'Pathapatnam', 'Ponduru', 'Kotturu', 'Hiramandalam',
-  'Kaviti', 'Mandasa', 'Palakonda',
+  // Municipal Corporations (17)
+  'Anantapur',
+  'Chittoor',
+  'Eluru',
+  'Guntur',
+  'Kadapa (Cuddapah)',
+  'Kakinada',
+  'Kurnool',
+  'Machilipatnam',
+  'Mangalagiri-Tadepalli',
+  'Nellore',
+  'Ongole',
+  'Rajahmundry (Rajamahendravaram)',
+  'Srikakulam',
+  'Tirupati',
+  'Vijayawada',
+  'Visakhapatnam',
+  'Vizianagaram',
 
-  // Vizianagaram District
-  'Vizianagaram', 'Bobbili', 'Gajapathinagaram', 'Nellimarla', 'Cheepurupalli',
-  'Srungavarapukota', 'Kothavalasa', 'Garividi', 'Bhogapuram', 'Gurla',
+  // Municipalities (82)
+  'Addanki',
+  'Adoni',
+  'Allagadda',
+  'Amadalavalasa',
+  'Amalapuram',
+  'Atmakur (Nellore)',
+  'Atmakur (Nandyal)',
+  'Badvel',
+  'Bapatla',
+  'Bhimavaram',
+  'Bobbili',
+  'Chilakaluripeta',
+  'Chimakurthy',
+  'Chirala',
+  'Dharmavaram',
+  'Dhone',
+  'Gooty',
+  'Gudivada',
+  'Gudur',
+  'Guntakal',
+  'Hindupur',
+  'Ichapuram',
+  'Jaggiahpet',
+  'Jangareddygudem',
+  'Kadiri',
+  'Kalyandurg',
+  'Kandukur',
+  'Kanigiri',
+  'Kavali',
+  'Kondapalli',
+  'Kovvur',
+  'Kuppam',
+  'Macherla',
+  'Madanapalle',
+  'Mandapeta',
+  'Markapur',
+  'Mydukur',
+  'Nagari',
+  'Naidupeta',
+  'Nandigama',
+  'Nandikotkur',
+  'Nandyal',
+  'Narasapur',
+  'Narasaraopeta',
+  'Narsipatnam',
+  'Nidadavole',
+  'Nuzvid',
+  'Palacole',
+  'Palamaner',
+  'Palasa Kasibugga',
+  'Parvathipuram',
+  'Pedana',
+  'Peddapuram',
+  'Piduguralla',
+  'Pithapuram',
+  'Ponnuru',
+  'Proddatur',
+  'Pulivendula',
+  'Punganur',
+  'Puttaparthi',
+  'Puttur',
+  'Rajam',
+  'Rajampet',
+  'Ramachandrapuram',
+  'Rayachoti',
+  'Rayadurg',
+  'Repalle',
+  'Salur',
+  'Samalkot',
+  'Sattenapalle',
+  'Srikalahasti',
+  'Sullurupeta',
+  'Tadepalligudem',
+  'Tadipatri',
+  'Tanuku',
+  'Tenali',
+  'Tuni',
+  'Venkatagiri',
+  'Vinukonda',
+  'Yelamanchili',
+  'Yemmiganur',
+  'YSR Tadigadapa',
 
-  // Parvathipuram Manyam District
-  'Parvathipuram', 'Salur', 'Kurupam', 'Veeraghattam', 'Seethampeta', 'Gummalakshmipuram',
-
-  // Alluri Sitharama Raju District
-  'Paderu', 'Araku Valley', 'Chintapalli', 'Rampachodavaram', 'Maredumilli', 'Addateegala', 'Yetapaka',
-
-  // Visakhapatnam District
-  'Visakhapatnam', 'Gajuwaka', 'Bheemunipatnam', 'Pendurthi', 'Anandapuram', 'Gopalapatnam',
-
-  // Anakapalli District
-  'Anakapalli', 'Narsipatnam', 'Yelamanchili', 'Chodavaram', 'Madugula', 'Payakaraopeta', 'Nakkapalli', 'Sabbavaram',
-
-  // Kakinada District
-  'Kakinada', 'Samalkota', 'Peddapuram', 'Pithapuram', 'Tuni', 'Prathipadu', 'Yeleswaram', 'Gollaprolu', 'Jaggampeta', 'Tallarevu',
-
-  // Dr. B.R. Ambedkar Konaseema District
-  'Amalapuram', 'Ramachandrapuram', 'Mandapeta', 'Razole', 'Mummidivaram', 'Kothapeta', 'Ravulapalem', 'Malkipuram', 'Ambajipeta',
-
-  // East Godavari District
-  'Rajahmundry', 'Kovvur', 'Nidadavole', 'Dowleswaram', 'Kadiam', 'Rajanagaram', 'Gokavaram', 'Anaparthi', 'Devarapalli',
-
-  // West Godavari District
-  'Bhimavaram', 'Tadepalligudem', 'Tanuku', 'Palakollu', 'Narsapur', 'Akividu', 'Attili', 'Penugonda', 'Undi', 'Veeravasaram', 'Maruteru',
-
-  // Eluru District
-  'Eluru', 'Jangareddygudem', 'Nuzvid', 'Chintalapudi', 'Kaikaluru', 'Denduluru', 'Kamavarapukota', 'Bhimadole', 'Unguturu', 'Koyyalagudem',
-
-  // NTR District
-  'Vijayawada', 'Nandigama', 'Jaggayyapeta', 'Tiruvuru', 'Mylavaram', 'Ibrahimpatnam', 'Kanchikacherla', 'Vissannapeta', 'Kondapalli',
-
-  // Krishna District
-  'Machilipatnam', 'Gudivada', 'Vuyyuru', 'Pedana', 'Avanigadda', 'Challapalli', 'Pamarru', 'Gannavaram', 'Kankipadu', 'Penamaluru', 'Bantumilli', 'Movva',
-
-  // Guntur District
-  'Guntur', 'Tenali', 'Mangalagiri', 'Tadepalli', 'Ponnur', 'Amaravati', 'Tulluru', 'Prathipadu (Guntur)', 'Phirangipuram', 'Pedakakani', 'Chebrolu', 'Duggirala',
-
-  // Palnadu District
-  'Narasaraopet', 'Sattenapalle', 'Chilakaluripet', 'Macherla', 'Piduguralla', 'Vinukonda', 'Gurazala', 'Dachepalli', 'Krosuru', 'Amaravathi', 'Bellamkonda', 'Ipur', 'Rentachintala',
-
-  // Bapatla District
-  'Bapatla', 'Chirala', 'Repalle', 'Addanki', 'Inkollu', 'Vetapalem', 'Martur', 'Parchur', 'Karamchedu', 'Kollur', 'Vemuru',
-
-  // Prakasam District
-  'Ongole', 'Markapur', 'Kandukur', 'Giddalur', 'Kanigiri', 'Podili', 'Chimakurthy', 'Darsi', 'Cumbum', 'Singarayakonda', 'Tangutur', 'Pamur', 'Yerragondapalem',
-
-  // Sri Potti Sriramulu Nellore District
-  'Nellore', 'Kavali', 'Gudur', 'Atmakur', 'Kovur', 'Buchireddypalem', 'Sullurpeta', 'Naidupeta', 'Venkatagiri', 'Udayagiri', 'Rapur', 'Podalakur', 'Allur', 'Indukurpet',
-
-  // Kurnool District
-  'Kurnool', 'Adoni', 'Yemmiganur', 'Pattikonda', 'Alur', 'Mantralayam', 'Kodumur', 'Gudur (Kurnool)', 'Nandikotkur', 'Aspari', 'Pebair',
-
-  // Nandyal District
-  'Nandyal', 'Dhone', 'Allagadda', 'Banaganapalle', 'Atmakur (Nandyal)', 'Nandikotkur (Nandyal)', 'Srisailam', 'Bethamcherla', 'Koilkuntla', 'Panyam', 'Peapully',
-
-  // Anantapur District
-  'Anantapur', 'Guntakal', 'Tadipatri', 'Rayadurg', 'Kalyandurg', 'Gooty', 'Uravakonda', 'Pamidi', 'Kanekal', 'Beluguppa', 'Singanamala', 'Tadimarri',
-
-  // Sri Sathya Sai District
-  'Puttaparthi', 'Hindupur', 'Dharmavaram', 'Kadiri', 'Penukonda', 'Madakasira', 'Bukkapatnam', 'Gorantla', 'Nallacheruvu', 'Tanakallu', 'Somandepalle',
-
-  // YSR Kadapa District
-  'Kadapa', 'Proddatur', 'Jammalamadugu', 'Pulivendula', 'Badvel', 'Mydukur', 'Kamalapuram', 'Yerraguntla', 'Vempalle', 'Muddanur', 'Porumamilla', 'Sidhout',
-
-  // Annamayya District
-  'Rayachoti', 'Madanapalle', 'Rajampet', 'Pileru', 'Kodur', 'Railway Koduru', 'Vayalpad', 'Tamballapalle', 'Mulakalacheruvu', 'B.Kothakota', 'Kalikiri', 'Lakkireddipalli',
-
-  // Chittoor District
-  'Chittoor', 'Palamaner', 'Kuppam', 'Punganur', 'Nagari', 'Puttur', 'Bangarupalem', 'Gangadhara Nellore', 'V.Kota', 'Sodam', 'Thavanampalle',
-
-  // Tirupati District
-  'Tirupati', 'Srikalahasti', 'Renigunta', 'Chandragiri', 'Gudur (Tirupati)', 'Sullurpeta (Tirupati)', 'Naidupeta (Tirupati)', 'Venkatagiri (Tirupati)', 'Puttur (Tirupati)', 'Yerpedu', 'Pakala', 'Satyavedu', 'Tada'
+  // Nagar Panchayats (25)
+  'Akiveedu',
+  'Alluru',
+  'B. Kothakota',
+  'Bethamcherla',
+  'Buchireddypalem',
+  'Chinthalapudi',
+  'Dachepalli',
+  'Darsi',
+  'Giddalur',
+  'Gollaprolu',
+  'Gudur (Kurnool)',
+  'Gurajala',
+  'Jammalamadugu',
+  'Kamalapuram',
+  'Madakasira',
+  'Mummidivaram',
+  'Nellimarla',
+  'Palakonda',
+  'Pamidi',
+  'Penukonda',
+  'Podili',
+  'Tiruvuru',
+  'Vuyyuru',
+  'Yeleswaram',
+  'Yerraguntla',
 ];
 
 export const ALL_INDIAN_CITIES = Array.from(new Set([
   // Top Metros & State Capitals
   'Hyderabad',
-  'Vijayawada',
-  'Visakhapatnam',
   'Bengaluru',
   'Chennai',
   'Mumbai',
@@ -122,7 +169,7 @@ export const ALL_INDIAN_CITIES = Array.from(new Set([
   'Nirmal',
   'Vikarabad',
 
-  // All Andhra Pradesh Cities & Towns (26 Districts)
+  // Official Andhra Pradesh List (17 Corporations + 82 Municipalities + 25 Nagar Panchayats)
   ...AP_CITIES_AND_TOWNS,
 
   // Karnataka
@@ -181,10 +228,10 @@ export const ALL_INDIAN_CITIES = Array.from(new Set([
   'Raipur',
   'Ranchi',
   'Jamshedpur',
-  'Guwahati'
+  'Guwahati',
 ])).sort((a, b) => a.localeCompare(b));
 
-// Combine full master list (including all AP cities & towns) with any custom registered hospital cities.
+// Combine full master list with any custom registered hospital cities.
 export const getCombinedCities = (hospitals = []) => {
   const registeredCities = (hospitals || []).map(h => h.city?.trim()).filter(Boolean);
   return Array.from(new Set([...ALL_INDIAN_CITIES, ...registeredCities])).sort((a, b) => a.localeCompare(b));
