@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import { initialUsers, initialHospitals, initialDoctors, initialBookings } from '../data/database';
+import { initialUsers, initialHospitals, initialDoctors, initialBookings, LEGACY_SAMPLE_IDS } from '../data/database';
 import { DEMO_MODE, validateBookingSlot } from '../utils/validation';
 import { syncAppointmentToBackend } from '../services/backendAppointments';
 
@@ -26,31 +26,23 @@ export function DbProvider({ children }) {
     } catch (e) {}
   }, []);
   const [users, setUsers] = useState(() => {
-    let loadedUsers = safeReadArray('op_db_users', []);
-    if (DEMO_MODE) {
-      // Demo build only (VITE_DEMO_MODE=true): seed labelled demo accounts.
-      initialUsers.forEach(initUser => {
-        if (!loadedUsers.some(u => u._id === initUser._id)) loadedUsers.push(initUser);
-      });
-    } else {
-      // Production: never seed demo accounts; purge previously seeded ones.
-      const demoIds = new Set(initialUsers.map(u => u._id));
-      loadedUsers = loadedUsers.filter(u => !demoIds.has(u._id));
-    }
-    return loadedUsers;
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.users);
+    return safeReadArray('op_db_users', []).filter(u => u && !legacyIds.has(u._id));
   });
 
-  const [hospitals, setHospitals] = useState(() => safeReadArray('op_db_hospitals', initialHospitals));
+  const [hospitals, setHospitals] = useState(() => {
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.hospitals);
+    return safeReadArray('op_db_hospitals', initialHospitals).filter(h => h && !legacyIds.has(h._id));
+  });
 
-  const [doctors, setDoctors] = useState(() => safeReadArray('op_db_doctors', initialDoctors));
+  const [doctors, setDoctors] = useState(() => {
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.doctors);
+    return safeReadArray('op_db_doctors', initialDoctors).filter(d => d && !legacyIds.has(d._id));
+  });
 
   const [bookings, setBookings] = useState(() => {
-    const saved = localStorage.getItem('op_db_bookings');
-    if (!saved) return DEMO_MODE ? initialBookings : [];
-    const loaded = safeReadArray('op_db_bookings', []);
-    if (DEMO_MODE) return loaded;
-    const demoIds = new Set(initialBookings.map(b => b._id));
-    return loaded.filter(b => !demoIds.has(b._id));
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.bookings);
+    return safeReadArray('op_db_bookings', []).filter(b => b && !legacyIds.has(b._id) && !legacyIds.has(b.id));
   });
 
   const [reviews, setReviews] = useState(() => safeReadArray('op_db_reviews', []));

@@ -1,6 +1,18 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialHospitals, initialDoctors, initialBookings, initialPrescriptions } from '../data/initialData';
+import { LEGACY_SAMPLE_IDS } from '../data/database';
 import { DEMO_MODE } from '../utils/validation';
+
+const safeReadArray = (key, fallback = []) => {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return fallback;
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
 
 const AppContext = createContext();
 
@@ -12,36 +24,34 @@ export function AppProvider({ children }) {
 
   // Logged-in User State
   const [currentUser, setCurrentUser] = useState(() => {
-    const saved = localStorage.getItem('op_current_user');
-    return saved ? JSON.parse(saved) : null; // null means logged out
+    try {
+      const saved = localStorage.getItem('op_current_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
 
-  // Core App Data (stored in state & local storage)
+  // Core App Data (stored in state & local storage; legacy sample IDs purged)
   const [hospitals, setHospitals] = useState(() => {
-    const saved = localStorage.getItem('op_hospitals');
-    return saved ? JSON.parse(saved) : initialHospitals;
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.hospitals);
+    return safeReadArray('op_hospitals', initialHospitals).filter(h => h && !legacyIds.has(h.id) && !legacyIds.has(h._id));
   });
 
   const [doctors, setDoctors] = useState(() => {
-    const saved = localStorage.getItem('op_doctors');
-    return saved ? JSON.parse(saved) : initialDoctors;
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.doctors);
+    return safeReadArray('op_doctors', initialDoctors).filter(d => d && !legacyIds.has(d.id) && !legacyIds.has(d._id));
   });
 
   const [bookings, setBookings] = useState(() => {
-    const saved = localStorage.getItem('op_bookings');
-    if (!saved) return DEMO_MODE ? initialBookings : [];
-    if (DEMO_MODE) return JSON.parse(saved);
-    const demoIds = new Set(initialBookings.map(b => b._id));
-    return JSON.parse(saved).filter(b => !demoIds.has(b._id));
+    const legacyIds = new Set(LEGACY_SAMPLE_IDS.bookings);
+    return safeReadArray('op_bookings', []).filter(b => b && !legacyIds.has(b.id) && !legacyIds.has(b._id));
   });
 
-  const [prescriptions, setPrescriptions] = useState(() => {
-    const saved = localStorage.getItem('op_prescriptions');
-    return saved ? JSON.parse(saved) : (DEMO_MODE ? initialPrescriptions : []);
-  });
+  const [prescriptions, setPrescriptions] = useState(() => safeReadArray('op_prescriptions', DEMO_MODE ? initialPrescriptions : []));
 
   // Selected Doctor for Queue Counter (Hospital Portal)
-  const [selectedDoctorForDesk, setSelectedDoctorForDesk] = useState('doc-1');
+  const [selectedDoctorForDesk, setSelectedDoctorForDesk] = useState('');
 
   // Digital Ticket Modal State
   const [activeDigitalTicket, setActiveDigitalTicket] = useState(null);

@@ -1,5 +1,5 @@
 /* CarePulse OP service worker: app-shell cache only. Never cache /api/. */
-const CACHE = 'carepulse-op-v2';
+const CACHE = 'carepulse-op-v3';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', (event) => {

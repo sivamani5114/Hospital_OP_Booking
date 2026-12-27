@@ -23,15 +23,15 @@ export const TEST_ACCOUNTS = {
   },
   HOSPITAL: {
     _id: 'test-hosp-1',
-    fullName: 'Apollo Hospital Desk',
+    fullName: 'Demo Hospital Desk',
     phone: '9123456789',
     email: 'demo.hospital@carepulse.local',
     dateOfBirth: '1990-01-01',
     gender: 'Male',
-    address: 'Jubilee Hills, Hyderabad',
+    address: 'Hyderabad',
     password: 'DemoHosp@123',
     role: 'HOSPITAL',
-    hospitalId: 'hosp-1',
+    hospitalId: 'test-hosp-profile',
   },
   ADMIN: {
     _id: 'test-admin-1',
@@ -47,7 +47,7 @@ export const TEST_ACCOUNTS = {
 };
 
 export function AuthProvider({ children }) {
-  const { users, addUser, updateUser } = useDb();
+  const { users, addUser, updateUser, hospitals, addHospital } = useDb();
 
   const [currentUser, setCurrentUser] = useState(() => {
     const saved = localStorage.getItem('op_auth_user');
@@ -223,6 +223,23 @@ export function AuthProvider({ children }) {
   const ensureTestAccount = (role, autoLogin = false) => {
     const preset = TEST_ACCOUNTS[role];
     if (!preset) return null;
+
+    if (role === 'HOSPITAL' && preset.hospitalId && !(hospitals || []).some(h => h._id === preset.hospitalId)) {
+      addHospital({
+        _id: preset.hospitalId,
+        hospitalName: 'Demo Testing Hospital',
+        phone: preset.phone,
+        email: preset.email,
+        address: 'Testing Campus',
+        area: 'Demo Area',
+        city: 'Hyderabad',
+        hospitalTimings: '09:00 AM - 06:00 PM',
+        emergencyAvailable: false,
+        departments: ['General Medicine'],
+        opFee: 500,
+        status: 'APPROVED',
+      });
+    }
 
     let account = (users || []).find(u => u.phone === preset.phone);
     if (!account) {
