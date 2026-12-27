@@ -166,7 +166,7 @@ export default function UserPortal() {
   const handleProceedToPayment = (e) => {
     if (e && e.preventDefault) e.preventDefault();
     if (!patientDetails.name || !patientDetails.name.trim()) {
-      alert('Please enter Patient Full Name.');
+      alert('Please enter User Full Name.');
       return;
     }
     const cleanPhone = (patientDetails.phone || '').replace(/\D/g, '');
@@ -331,7 +331,7 @@ export default function UserPortal() {
     deleteUser(currentUser._id);
     logout();
     if (showToast) {
-      showToast('🗑️ Your CarePulse Patient Account has been permanently deleted.', 'info');
+      showToast('🗑️ Your CarePulse User Account has been permanently deleted.', 'info');
     } else {
       alert('Your account has been deleted.');
     }
@@ -845,14 +845,14 @@ export default function UserPortal() {
                     <div>
                       <h3 className="text-lg font-extrabold text-white font-outfit">{currentUser?.fullName}</h3>
                       <span className="bg-emerald-500/10 text-emerald-400 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-emerald-500/20 inline-flex items-center gap-1 mt-1">
-                        <CheckCircle2 className="w-3 h-3" /> Verified Patient
+                        <CheckCircle2 className="w-3 h-3" /> Verified User
                       </span>
                     </div>
                   </div>
 
                   <div className="space-y-2.5 text-xs border-t border-slate-800/80 pt-4">
                     <div className="flex justify-between items-center">
-                      <span className="text-slate-400 font-semibold">Patient ID:</span>
+                      <span className="text-slate-400 font-semibold">User ID:</span>
                       <span className="font-mono text-cyan-300 font-extrabold tracking-wider bg-cyan-950/60 px-2.5 py-0.5 rounded-lg border border-cyan-500/30 shadow-sm">
                         {currentUser?.patientId || ('CP-PAT-' + (currentUser?.phone ? currentUser.phone.slice(-6) : '543210'))}
                       </span>
@@ -942,9 +942,9 @@ export default function UserPortal() {
                   <div className="flex items-center justify-between border-b border-slate-800 pb-4">
                     <div>
                       <h4 className="text-lg font-extrabold text-white flex items-center gap-2 font-outfit">
-                        <User className="w-5 h-5 text-cyan-400" /> Patient Personal Information
+                        <User className="w-5 h-5 text-cyan-400" /> User Personal Information
                       </h4>
-                      <p className="text-xs text-slate-400 mt-0.5">CarePulse registered patient medical profile</p>
+                      <p className="text-xs text-slate-400 mt-0.5">CarePulse registered user medical profile</p>
                     </div>
                     <button
                       type="button"
@@ -1022,7 +1022,7 @@ export default function UserPortal() {
                   <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div>
                       <span className="text-cyan-400 font-bold flex items-center gap-1.5 text-base font-outfit">
-                        <Edit className="w-4 h-4" /> Edit Patient Information
+                        <Edit className="w-4 h-4" /> Edit User Information
                       </span>
                       <p className="text-[11px] text-slate-400 mt-0.5">Modify fields and click Save Changes</p>
                     </div>
@@ -1240,7 +1240,7 @@ export default function UserPortal() {
 
                 {/* RIGHT PANEL: Booking Form */}
                 <div className="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
-                  <h3 className="font-bold text-white text-lg">Patient & Appointment Details</h3>
+                  <h3 className="font-bold text-white text-lg">User & Appointment Details</h3>
 
                   <form onSubmit={handleProceedToPayment} className="space-y-4 text-xs">
                     <AppointmentSlotPicker
@@ -1255,13 +1255,13 @@ export default function UserPortal() {
 
                     <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800 space-y-3">
                       <h4 className="font-bold text-white text-xs flex items-center gap-1.5">
-                        <User className="w-4 h-4 text-cyan-400" /> Patient Details (For Hospital Records)
+                        <User className="w-4 h-4 text-cyan-400" /> User Details (For Hospital Records)
                       </h4>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="text-slate-400 font-semibold block mb-1">Patient Full Name *</label>
-                          <input type="text" placeholder="Enter patient name..." value={patientDetails.name}
+                          <label className="text-slate-400 font-semibold block mb-1">User Full Name *</label>
+                          <input type="text" placeholder="Enter user name..." value={patientDetails.name}
                             onChange={(e) => setPatientDetails(prev => ({ ...prev, name: e.target.value }))}
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white placeholder-slate-600" required />
                         </div>
@@ -1848,7 +1848,7 @@ export default function UserPortal() {
                       onClick={() => setBookingStep('FORM')}
                       className="w-full text-slate-500 hover:text-slate-800 text-xs py-1.5 cursor-pointer text-center font-semibold"
                     >
-                      ← Back to Patient Details
+                      ← Back to User Details
                     </button>
                   </div>
                 </div>
@@ -1984,7 +1984,7 @@ export default function UserPortal() {
                 <p className="text-white font-bold text-sm">👨‍⚕️ Doctor: {selectedTicket.doctorName}</p>
                 <p className="text-cyan-300 font-semibold">🏥 Hospital: {selectedTicket.hospitalName}</p>
                 <p className="text-slate-300">🗓️ <strong>Date & Time:</strong> {selectedTicket.date} at {selectedTicket.time}</p>
-                <p className="text-slate-300">👤 <strong>Patient Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
+                <p className="text-slate-300">👤 <strong>User Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
                 <p className="text-slate-300">💰 <strong>Fee Paid:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span></p>
                 <p className="text-slate-300">💳 <strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online (Demo)'}</p>
                 {selectedTicket.tokenNumber && <p className="text-slate-300">🎫 <strong>Queue Token:</strong> <span className="font-extrabold text-cyan-300">{selectedTicket.tokenNumber}</span></p>}
