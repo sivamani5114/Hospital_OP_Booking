@@ -197,8 +197,12 @@ export function AuthProvider({ children }) {
         address: cleanAddress, password: patientData.password,
       });
       if (!result.success) {
-        showToast('' + (result.error || 'Registration failed.'), 'error');
-        return { success: false, error: result.error || 'Registration failed.' };
+        const rawErr = result.error || 'Registration failed.';
+        const friendlyErr = /rate limit/i.test(rawErr)
+          ? 'Email limit reached (Supabase free tier allows only a few signup emails/hour). Please wait and try again, or turn off Confirm Email / add Custom SMTP in Supabase Auth settings.'
+          : rawErr;
+        showToast(friendlyErr, 'error');
+        return { success: false, error: friendlyErr };
       }
       logSecurityEvent('PATIENT_REGISTERED', `New backend patient account created (${cleanFullName}).`, 'INFO');
       showToast(result.needsEmailConfirmation

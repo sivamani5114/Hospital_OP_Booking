@@ -65,7 +65,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
     if (result.success) {
       setTimeout(() => onGoToLogin(), 1500);
     } else if (result.error) {
-      showToast(result.error, 'error');
+      setErrors((prev) => ({ ...prev, submit: result.error }));
     }
   };
 
@@ -73,7 +73,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
     <div className="flex-1 flex flex-col md:flex-row items-stretch w-full bg-slate-950 text-slate-100">
 
       {/* ═══ LEFT BRANDING PANEL (hidden on mobile) ═══ */}
-      <div className="hidden lg:flex flex-col justify-between w-[380px] lg:w-[420px] flex-shrink-0 bg-gradient-to-br from-slate-900 via-cyan-950/40 to-slate-900 border-r border-slate-800/80 p-8 lg:p-12 relative overflow-hidden">
+      <div className="on-dark hidden lg:flex flex-col justify-between w-[380px] lg:w-[420px] flex-shrink-0 bg-gradient-to-br from-cyan-800 via-slate-900 to-blue-950 border-r border-slate-800/80 p-8 lg:p-12 relative overflow-hidden text-white">
         {/* Glow Effects */}
         <div className="absolute top-0 left-0 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
         <div className="absolute bottom-0 right-0 w-72 h-72 bg-blue-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
@@ -150,6 +150,11 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
             </div>
 
             <form onSubmit={handlePatientSubmit} noValidate className="space-y-6 w-full">
+              {errors.submit && (
+                <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl px-4 py-3 text-xs font-semibold">
+                  {errors.submit}
+                </div>
+              )}
               
               {/* Row 1: Full Name & Email (100% Full Width 2-Col Grid) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
