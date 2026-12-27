@@ -63,14 +63,14 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
             </div>
             <div>
               <span className="text-white font-extrabold text-xl font-outfit tracking-tight block">CarePulse OP</span>
-              <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">Patient Registration</span>
+              <span className="text-[10px] text-cyan-400 font-bold uppercase tracking-wider">User Registration</span>
             </div>
           </div>
 
           <h2 className="text-3xl font-extrabold text-white leading-tight mb-3 font-outfit">
             Create Your<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-blue-400">
-              Patient Account
+              User Account
             </span>
           </h2>
           <p className="text-slate-300 text-xs leading-relaxed">
@@ -98,7 +98,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
 
         <div className="text-[11px] text-cyan-300/80 flex items-center gap-1.5 pt-4 border-t border-slate-800/80 relative z-10">
           <ShieldCheck className="w-4 h-4 text-cyan-400 shrink-0" />
-          <span>Patient Registration</span>
+          <span>User Registration</span>
         </div>
       </div>
 
@@ -112,7 +112,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
             onClick={onGoToLogin}
             className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white font-semibold transition-colors cursor-pointer"
           >
-            <ArrowLeft className="w-4 h-4" /> Back to Patient Login
+            <ArrowLeft className="w-4 h-4" /> Back to User Login
           </button>
         </div>
 
@@ -125,7 +125,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
               <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center mb-3 text-cyan-400 shadow-md">
                 <User className="w-6 h-6" />
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold font-outfit text-white">Patient Account Registration</h2>
+              <h2 className="text-2xl sm:text-4xl font-extrabold font-outfit text-white">User Account Registration</h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-1">Please fill your official profile details.</p>
             </div>
 
@@ -134,7 +134,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
               {/* Row 1: Full Name & Email (100% Full Width 2-Col Grid) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
                 <div className="w-full">
-                  <label className="text-xs text-slate-300 font-semibold block mb-1.5">Patient Full Name *</label>
+                  <label className="text-xs text-slate-300 font-semibold block mb-1.5">User Full Name *</label>
                   <input
                     type="text"
                     placeholder="e.g. Siva Kumar"
@@ -275,7 +275,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                   'bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-cyan-500/25 hover:from-cyan-400 hover:to-blue-500 active:scale-[0.98]'
                 }`}
               >
-                {'Complete Patient Registration →'}
+                {'Complete User Registration →'}
               </button>
 
               {/* Bottom Login Link */}
@@ -285,7 +285,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                   onClick={onGoToLogin}
                   className="text-xs text-slate-400 hover:text-cyan-400 font-semibold transition-colors cursor-pointer"
                 >
-                  Already have a patient account? <span className="font-bold underline text-cyan-400">Login Here</span>
+                  Already have a user account? <span className="font-bold underline text-cyan-400">Login Here</span>
                 </button>
               </div>
             </form>
