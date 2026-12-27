@@ -49,7 +49,7 @@ export function StarInput({ value, onChange }) {
          (hovered || value) === 2 ? 'Fair' :
          (hovered || value) === 3 ? 'Good' :
          (hovered || value) === 4 ? 'Very Good' :
-         (hovered || value) === 5 ? 'Excellent! ⭐' : ''}
+         (hovered || value) === 5 ? 'Excellent!' : ''}
       </span>
     </div>
   );

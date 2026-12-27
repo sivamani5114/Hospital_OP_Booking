@@ -93,7 +93,7 @@ export default function HospitalPortal() {
     e.preventDefault();
 
     if (!docForm.medicalRegistrationNo || docForm.medicalRegistrationNo.trim().length < 4) {
-      alert('❌ Valid Medical Registration Number / License ID is REQUIRED to verify doctor!');
+      alert('Valid Medical Registration Number / License ID is REQUIRED to verify doctor!');
       return;
     }
 
@@ -120,10 +120,10 @@ export default function HospitalPortal() {
 
     if (editingDoctorId) {
       updateDoctor(editingDoctorId, doctorData);
-      alert('✅ Doctor Profile Details Updated Successfully!');
+      alert('Doctor Profile Details Updated Successfully!');
     } else {
       addDoctor(doctorData);
-      alert('✅ Educated & Verified Doctor Added with Medical Council Reg. No!');
+      alert('Educated & Verified Doctor Added with Medical Council Reg. No!');
     }
 
     setShowAddDoctorModal(false);
@@ -137,7 +137,7 @@ export default function HospitalPortal() {
     e.preventDefault();
     updateHospital(hospital._id, hospProfileForm);
     setIsEditingProfile(false);
-    alert('✅ Hospital profile updated successfully!');
+    alert('Hospital profile updated successfully!');
   };
 
   if (!hospital?._id) {
@@ -340,7 +340,7 @@ export default function HospitalPortal() {
                   </span>
                 </h3>
                 <p className="text-xs text-slate-400">
-                  {isEditingProfile ? '✏️ Modify your hospital contact details, OP fees, and bank settings' : '📋 Official Hospital Profile, Verified Legal Licenses & Settlement Settings'}
+                  {isEditingProfile ? 'Modify your hospital contact details, OP fees, and bank settings' : 'Official Hospital Profile, Verified Legal Licenses & Settlement Settings'}
                 </p>
               </div>
             </div>
@@ -372,7 +372,7 @@ export default function HospitalPortal() {
                 }}
                 className="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs px-5 py-2.5 rounded-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 cursor-pointer shrink-0 transition-all scale-[1.02] active:scale-95"
               >
-                <Edit3 className="w-4 h-4" /> Edit Profile Details ✏️
+                <Edit3 className="w-4 h-4" /> Edit Profile Details
               </button>
             ) : (
               <button
@@ -380,7 +380,7 @@ export default function HospitalPortal() {
                 onClick={() => setIsEditingProfile(false)}
                 className="bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs px-4 py-2.5 rounded-xl flex items-center justify-center gap-1.5 border border-slate-700 cursor-pointer shrink-0"
               >
-                <X className="w-4 h-4" /> Cancel Edit ❌
+                <X className="w-4 h-4" /> Cancel Edit
               </button>
             )}
           </div>
@@ -456,14 +456,14 @@ export default function HospitalPortal() {
 
                 {hospital.mapsUrl && (
                   <div className="bg-slate-950/60 p-3 rounded-2xl border border-slate-800 flex items-center justify-between">
-                    <span className="text-slate-300 text-xs truncate max-w-md">📍 {hospital.mapsUrl}</span>
+                    <span className="text-slate-300 text-xs truncate max-w-md">{hospital.mapsUrl}</span>
                     <a
                       href={hospital.mapsUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 px-3 py-1 rounded-xl text-[11px] font-bold shrink-0 hover:bg-cyan-500/30"
                     >
-                      Open Google Maps 🗺️
+                      Open Google Maps
                     </a>
                   </div>
                 )}
@@ -787,7 +787,7 @@ export default function HospitalPortal() {
                   type="submit"
                   className="w-2/3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 cursor-pointer"
                 >
-                  Save & Update Full Hospital Profile 🚀
+                  Save & Update Full Hospital Profile
                 </button>
               </div>
 
@@ -852,7 +852,7 @@ export default function HospitalPortal() {
                     }}
                     className="flex-1 py-1.5 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center justify-center gap-1 cursor-pointer"
                   >
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> License 🛡️
+                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> License
                   </button>
                   <button
                     onClick={() => {
@@ -1047,7 +1047,7 @@ export default function HospitalPortal() {
                               <span>Call</span>
                             </a>
                             <a
-                              href={`https://api.whatsapp.com/send?phone=91${(b.userPhone || b.patientPhone || '').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`🏥 *${hospital.hospitalName} OP Desk*\n\nHello ${b.userName || 'Patient'}, this is regarding your OP Appointment for ${b.doctorName || 'Doctor'} on ${b.date} at ${b.time}.`)}`}
+                              href={`https://api.whatsapp.com/send?phone=91${(b.userPhone || b.patientPhone || '').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`*${hospital.hospitalName} OP Desk*\n\nHello ${b.userName || 'Patient'}, this is regarding your OP Appointment for ${b.doctorName || 'Doctor'} on ${b.date} at ${b.time}.`)}`}
                               target="_blank"
                               rel="noopener noreferrer"
                               className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 p-1 rounded text-[10px] inline-flex items-center justify-center transition-colors cursor-pointer"
@@ -1084,7 +1084,7 @@ export default function HospitalPortal() {
                               const presc = prompt('Enter Medical Prescription / Doctor Advice Note for patient:');
                               if (presc) {
                                 updateBookingStatus(b._id, 'Completed');
-                                alert('✅ Medical Prescription attached to patient OP Record!');
+                                alert('Medical Prescription attached to patient OP Record!');
                               }
                             }}
                             className="px-2.5 py-1 bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors"
@@ -1289,7 +1289,7 @@ export default function HospitalPortal() {
               {/* Multi-Degree Qualification Checkbox Selector */}
               <div className="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800 space-y-2">
                 <label className="text-slate-300 font-bold block text-xs flex items-center justify-between">
-                  <span>🎓 Select Doctor Qualifications & Degrees (Multi-Select) *</span>
+                  <span>Select Doctor Qualifications & Degrees (Multi-Select) *</span>
                   <span className="text-[10px] text-cyan-400 font-semibold">{docForm.selectedQualifications?.length || 0} Degrees Selected</span>
                 </label>
 
@@ -1412,19 +1412,19 @@ export default function HospitalPortal() {
                 </div>
               </div>
 
-              {/* 📑 MANDATORY 12 HOSPITAL LEGAL CERTIFICATES & OWNER VERIFICATION DOCS UPLOAD BOX */}
+              {/* MANDATORY 12 HOSPITAL LEGAL CERTIFICATES & OWNER VERIFICATION DOCS UPLOAD BOX */}
               <div className="bg-slate-900/90 p-4 rounded-2xl border border-amber-500/40 space-y-3">
                 <h4 className="font-bold text-amber-300 text-xs flex items-center justify-between">
                   <span className="flex items-center gap-1.5">
-                    📑 Hospital Legal Certificates & Owner Verification (12 Documents) *
+                    Hospital Legal Certificates & Owner Verification (12 Documents) *
                   </span>
                   <span className="text-[10px] text-amber-400 font-mono font-bold bg-amber-500/20 px-2 py-0.5 rounded border border-amber-500/30">12 MANDATORY DOCS</span>
                 </h4>
                 <p className="text-[10px] text-slate-400">Please provide all 12 legal certificates & owner verification document uploads below to complete doctor profile registration:</p>
 
-                {/* 👨‍💼 1. Owner Verification Docs (3 Documents with ID Numbers) */}
+                {/* 1. Owner Verification Docs (3 Documents with ID Numbers) */}
                 <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                  <span className="text-cyan-400 font-bold text-[11px] block">👨‍💼 1. Owner / Authorized Person Verification (3 Docs):</span>
+                  <span className="text-cyan-400 font-bold text-[11px] block">1. Owner / Authorized Person Verification (3 Docs):</span>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                     <div>
                       <label className="text-slate-300 text-[10px] font-bold block mb-1">Aadhaar / Govt Photo ID *</label>
@@ -1503,9 +1503,9 @@ export default function HospitalPortal() {
                   </div>
                 </div>
 
-                {/* 🏥 2. Hospital Government Licenses (9 Documents with License Numbers) */}
+                {/* 2. Hospital Government Licenses (9 Documents with License Numbers) */}
                 <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 space-y-2">
-                  <span className="text-emerald-400 font-bold text-[11px] block">🏥 2. Hospital Government Licenses & Certificate Numbers (9 Docs):</span>
+                  <span className="text-emerald-400 font-bold text-[11px] block">2. Hospital Government Licenses & Certificate Numbers (9 Docs):</span>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-[10px]">
                     {[
                       { label: '1. Hospital Reg Certificate', key: 'hospRegDoc', numKey: 'hospRegDocNo', placeholder: 'Reg No (e.g. REG-TS-88492)' },
@@ -1648,10 +1648,10 @@ export default function HospitalPortal() {
 
               {/* Interactive Calendar Days Picker & Time Range Dropdowns */}
               <div className="space-y-3 bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800">
-                {/* 📅 Available Days Checkbox Chips */}
+                {/* Available Days Checkbox Chips */}
                 <div>
                   <label className="text-slate-300 font-bold block mb-1.5 text-xs flex items-center justify-between">
-                    <span>📅 Select OP Working Days *</span>
+                    <span>Select OP Working Days *</span>
                     <span className="text-[10px] text-cyan-400 font-semibold">{docForm.selectedDays?.length || 0} Days Selected</span>
                   </label>
 
@@ -1689,7 +1689,7 @@ export default function HospitalPortal() {
                   </div>
                 </div>
 
-                {/* ⏰ Available Start & End Time Dropdowns */}
+                {/* Available Start & End Time Dropdowns */}
                 <div className="grid grid-cols-2 gap-3 pt-1">
                   <div>
                     <label className="text-slate-400 font-semibold block mb-1 text-xs">OP Start Time *</label>

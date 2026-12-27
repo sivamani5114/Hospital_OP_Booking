@@ -92,18 +92,18 @@ export function AuthProvider({ children }) {
     if (isBackendConfigured && options.portal === 'patient' && options.mode !== 'local') {
       const result = await signInPatient(phone, password);
       if (!result.success) {
-        showToast('❌ ' + (result.error || 'Login failed.'), 'error');
+        showToast('' + (result.error || 'Login failed.'), 'error');
         return { success: false, error: result.error || 'Login failed.' };
       }
       setCurrentUser(result.user);
-      showToast(`✅ Welcome back, ${result.user.fullName || ''}!`, 'success');
+      showToast(`Welcome back, ${result.user.fullName || ''}!`, 'success');
       return { success: true, user: result.user };
     }
     const cleanPhone = normalizeIndianMobile(phone);
     const cleanPass = (password || '').toString().trim();
 
     if (!validateIndianMobile(cleanPhone).valid) {
-      showToast('❌ Please enter a valid 10-digit mobile number!', 'error');
+      showToast('Please enter a valid 10-digit mobile number!', 'error');
       return { success: false, error: 'Invalid phone number.' };
     }
 
@@ -124,15 +124,15 @@ export function AuthProvider({ children }) {
     if (!user) {
       const rec = recordFailedAttempt(cleanPhone);
       const msg = rec.lockUntil
-        ? '🚫 Too many failed attempts. Account temporarily locked for 15 minutes.'
-        : '❌ Invalid phone number or password.';
+        ? 'Too many failed attempts. Account temporarily locked for 15 minutes.'
+        : 'Invalid phone number or password.';
       showToast(msg, 'error');
       return { success: false, error: msg };
     }
 
     if (user.status === 'INACTIVE' || user.status === 'SUSPENDED') {
       logSecurityEvent('BLOCKED_LOGIN_ATTEMPT', `Deactivated user +91 ${cleanPhone} attempted sign in.`, 'WARNING');
-      showToast('❌ Your account has been suspended by Administration.', 'error');
+      showToast('Your account has been suspended by Administration.', 'error');
       return { success: false, error: 'Account deactivated.' };
     }
 
@@ -141,7 +141,7 @@ export function AuthProvider({ children }) {
     const { password: _pw, ...safeUser } = user;
     setCurrentUser(safeUser);
     logSecurityEvent('AUTH_LOGIN_SUCCESS', `User [${user.fullName}] signed in as ${user.role}.`, 'INFO');
-    showToast(`✅ Welcome back, ${user.fullName}!`, 'success');
+    showToast(`Welcome back, ${user.fullName}!`, 'success');
     return { success: true, user: safeUser };
   };
 
@@ -153,29 +153,29 @@ export function AuthProvider({ children }) {
     const cleanAddress = sanitizeInput(patientData.address);
 
     const phoneCheck = validateIndianMobile(cleanPhone);
-    if (!phoneCheck.valid) { showToast(`❌ ${phoneCheck.error}`, 'error'); return { success: false, error: phoneCheck.error }; }
+    if (!phoneCheck.valid) { showToast(`${phoneCheck.error}`, 'error'); return { success: false, error: phoneCheck.error }; }
     const emailCheck = validateEmail(cleanEmail);
-    if (!emailCheck.valid) { showToast(`❌ ${emailCheck.error}`, 'error'); return { success: false, error: emailCheck.error }; }
+    if (!emailCheck.valid) { showToast(`${emailCheck.error}`, 'error'); return { success: false, error: emailCheck.error }; }
     const pwCheck = validatePassword(patientData.password);
-    if (!pwCheck.valid) { showToast(`❌ ${pwCheck.error}`, 'error'); return { success: false, error: pwCheck.error }; }
+    if (!pwCheck.valid) { showToast(`${pwCheck.error}`, 'error'); return { success: false, error: pwCheck.error }; }
 
     // 1. Phone number unique check
     const existingPhone = isBackendConfigured ? null : users.find(u => u.phone === cleanPhone);
     if (existingPhone) {
-      showToast('❌ Phone number already registered!', 'error');
+      showToast('Phone number already registered!', 'error');
       return { success: false, error: 'Phone number already registered.' };
     }
 
     // 2. Email unique check
     const existingEmail = isBackendConfigured ? null : users.find(u => (u.email || '').toLowerCase() === cleanEmail);
     if (existingEmail) {
-      showToast('❌ Email address already registered!', 'error');
+      showToast('Email address already registered!', 'error');
       return { success: false, error: 'Email address already registered.' };
     }
 
     // 3. Password match check
     if (patientData.password !== patientData.confirmPassword) {
-      showToast('❌ Passwords do not match!', 'error');
+      showToast('Passwords do not match!', 'error');
       return { success: false, error: 'Passwords do not match.' };
     }
 
@@ -186,13 +186,13 @@ export function AuthProvider({ children }) {
         address: cleanAddress, password: patientData.password,
       });
       if (!result.success) {
-        showToast('❌ ' + (result.error || 'Registration failed.'), 'error');
+        showToast('' + (result.error || 'Registration failed.'), 'error');
         return { success: false, error: result.error || 'Registration failed.' };
       }
       logSecurityEvent('PATIENT_REGISTERED', `New backend patient account created (${cleanFullName}).`, 'INFO');
       showToast(result.needsEmailConfirmation
-        ? '✅ Registration successful. Please confirm your email, then login.'
-        : '✅ Registration successful. Please login.', 'success');
+        ? 'Registration successful. Please confirm your email, then login.'
+        : 'Registration successful. Please login.', 'success');
       return { success: true, user: result.user, needsEmailConfirmation: result.needsEmailConfirmation };
     }
 
@@ -208,7 +208,7 @@ export function AuthProvider({ children }) {
     });
 
     logSecurityEvent('PATIENT_REGISTERED', `New patient account created for +91 ${cleanPhone} (${cleanFullName}).`, 'INFO');
-    showToast('✅ Registration successful. Please login.', 'success');
+    showToast('Registration successful. Please login.', 'success');
     return { success: true, user: newUser };
   };
 
@@ -260,7 +260,7 @@ export function AuthProvider({ children }) {
       const { password: _pw, ...safeUser } = account;
       setCurrentUser(safeUser);
       logSecurityEvent('AUTH_LOGIN_SUCCESS', `Testing account [${safeUser.fullName}] signed in as ${safeUser.role}.`, 'INFO');
-      showToast(`✅ Signed in as ${safeUser.fullName} (Testing)`, 'success');
+      showToast(`Signed in as ${safeUser.fullName} (Testing)`, 'success');
     }
 
     return { phone: preset.phone, password: preset.password };

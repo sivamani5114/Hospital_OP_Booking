@@ -45,7 +45,7 @@ export default function NotificationBell() {
             userId: currentUser._id,
             type: 'REMINDER',
             bookingId: b._id,
-            icon: '📅',
+            icon: '',
             title: 'Upcoming Appointment Reminder',
             message: `Your OP with ${b.doctorName} at ${b.hospitalName} is on ${b.date} at ${b.time}.`,
           });
@@ -121,7 +121,7 @@ export default function NotificationBell() {
                   className={`p-3.5 cursor-pointer hover:bg-slate-50 transition-colors ${!n.read ? 'bg-cyan-50/50 border-l-2 border-cyan-600' : ''}`}
                 >
                   <div className="flex items-start gap-3">
-                    <span className="text-lg leading-none mt-0.5">{n.icon || '🔔'}</span>
+                    <span className="text-lg leading-none mt-0.5">{n.icon || ''}</span>
                     <div className="flex-1 min-w-0">
                       <p className="text-xs font-bold text-slate-900">{n.title}</p>
                       <p className="text-[11px] text-slate-600 mt-0.5 leading-relaxed">{n.message}</p>

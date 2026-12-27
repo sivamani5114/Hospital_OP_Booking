@@ -36,19 +36,19 @@ export default function HospitalRegister({ onGoToLogin }) {
 
     const phoneCheck = validateIndianMobile(hospitalForm.phone);
     if (!phoneCheck.valid) {
-      showToast('❌ ' + phoneCheck.error, 'error');
+      showToast('' + phoneCheck.error, 'error');
       return;
     }
     if ((users || []).some(u => u.phone === phoneCheck.value) || (hospitals || []).some(h => h.phone === phoneCheck.value)) {
-      showToast('❌ This phone number is already registered! Please login.', 'error');
+      showToast('This phone number is already registered! Please login.', 'error');
       return;
     }
     if (!hospitalForm.password || hospitalForm.password.length < 6) {
-      showToast('❌ Password must be at least 6 characters.', 'error');
+      showToast('Password must be at least 6 characters.', 'error');
       return;
     }
     if (hospitalForm.password !== hospitalForm.confirmPassword) {
-      showToast('❌ Passwords do not match!', 'error');
+      showToast('Passwords do not match!', 'error');
       return;
     }
 
@@ -78,7 +78,7 @@ export default function HospitalRegister({ onGoToLogin }) {
       upiId: ''
     }, hospitalForm.password);
 
-    showToast('✅ Hospital registered! Add bank details in Hospital Profile after approval.', 'success');
+    showToast('Hospital registered! Add bank details in Hospital Profile after approval.', 'success');
     if (onGoToLogin) {
       setTimeout(() => onGoToLogin(), 1500);
     }
@@ -114,17 +114,14 @@ export default function HospitalRegister({ onGoToLogin }) {
 
         <div className="space-y-3 my-8 relative z-10">
           {[
-            { icon: '👨‍⚕️', title: 'Manage Doctors & Slots', desc: 'Add doctors with custom timings & fees' },
-            { icon: '📋', title: 'Real-Time OP Queue', desc: 'Live token counter and queue management' },
-            { icon: '🏦', title: 'Bank Details in Profile', desc: 'Add settlement bank & UPI ID anytime after signup' },
-            { icon: '📊', title: 'Revenue & Reports', desc: 'Instant daily OP collection summaries' },
+            { title: 'Manage Doctors & Slots', desc: 'Add doctors with custom timings & fees' },
+            { title: 'Real-Time OP Queue', desc: 'Live token counter and queue management' },
+            { title: 'Bank Details in Profile', desc: 'Add settlement bank & UPI ID anytime after signup' },
+            { title: 'Revenue & Reports', desc: 'Instant daily OP collection summaries' },
           ].map((f, i) => (
-            <div key={i} className="flex items-start gap-3 bg-white/10 p-3 rounded-2xl border border-white/15 backdrop-blur-sm">
-              <span className="text-lg mt-0.5">{f.icon}</span>
-              <div>
-                <p className="text-white font-semibold text-xs">{f.title}</p>
-                <p className="text-emerald-100/80 text-[11px]">{f.desc}</p>
-              </div>
+            <div key={i} className="bg-white/10 p-3.5 rounded-2xl border border-white/15 backdrop-blur-sm">
+              <p className="text-white font-semibold text-xs">{f.title}</p>
+              <p className="text-emerald-100/80 text-[11px]">{f.desc}</p>
             </div>
           ))}
         </div>
@@ -215,7 +212,7 @@ export default function HospitalRegister({ onGoToLogin }) {
                           const reader = new FileReader();
                           reader.onloadend = () => {
                             setHospitalForm(prev => ({ ...prev, logo: reader.result, logoFileName: file.name }));
-                            showToast(`🏥 Hospital Photo Uploaded: ${file.name}`, 'success');
+                            showToast(`Hospital Photo Uploaded: ${file.name}`, 'success');
                           };
                           reader.readAsDataURL(file);
                         }
@@ -353,7 +350,7 @@ export default function HospitalRegister({ onGoToLogin }) {
                       }}
                       className="flex-1 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
                     >
-                      🗺️ Open Google Maps to Pick Pin
+                      Open Google Maps to Pick Pin
                     </button>
 
                     <button
@@ -365,13 +362,13 @@ export default function HospitalRegister({ onGoToLogin }) {
                             const lng = position.coords.longitude;
                             const gpsLink = `https://www.google.com/maps?q=${lat},${lng}`;
                             setHospitalForm(prev => ({ ...prev, mapsUrl: gpsLink }));
-                            showToast(`📍 Device GPS Captured! (${lat.toFixed(4)}, ${lng.toFixed(4)})`, 'success');
+                            showToast(`Device GPS Captured! (${lat.toFixed(4)}, ${lng.toFixed(4)})`, 'success');
                           });
                         }
                       }}
                       className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"
                     >
-                      🎯 Auto GPS Pin
+                      Auto GPS Pin
                     </button>
                   </div>
 

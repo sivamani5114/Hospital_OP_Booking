@@ -27,7 +27,7 @@ const GOVT_HEALTH_AUTHORITIES = [
 ];
 
 /**
- * 🏥 AUTO-VERIFY HOSPITAL REGISTRATION & GOVT CERTIFICATES
+ * AUTO-VERIFY HOSPITAL REGISTRATION & GOVT CERTIFICATES
  * @param {Object} params
  * @param {string} params.hospitalName - Name of the Hospital
  * @param {string} params.regNo - Certificate / License Number
@@ -65,7 +65,7 @@ export async function autoVerifyHospitalCertificate({ hospitalName, regNo, docTy
   return {
     verified: isValid,
     status: isValid ? 'AUTO_VERIFIED' : 'FAILED',
-    badge: isValid ? '✅ Govt Verified Hospital' : '⚠️ Verification Pending',
+    badge: isValid ? 'Govt Verified Hospital' : 'Verification Pending',
     verificationId: certId,
     confidenceScore: isValid ? confidenceScore.toFixed(1) : '42.0',
     details: {
@@ -84,13 +84,13 @@ export async function autoVerifyHospitalCertificate({ hospitalName, regNo, docTy
       ]
     },
     message: isValid 
-      ? `✅ Auto-Verified by ${authority}! Genuine Certificate Authenticated.`
-      : `⚠️ Document scan incomplete. Manual admin review required.`
+      ? `Auto-Verified by ${authority}! Genuine Certificate Authenticated.`
+      : `Document scan incomplete. Manual admin review required.`
   };
 }
 
 /**
- * 🩺 AUTO-VERIFY DOCTOR MEDICAL COUNCIL LICENSE & DEGREE CERTIFICATES
+ * AUTO-VERIFY DOCTOR MEDICAL COUNCIL LICENSE & DEGREE CERTIFICATES
  * @param {Object} params
  * @param {string} params.doctorName - Full Name of the Doctor
  * @param {string} params.regNo - Medical Council Reg No (e.g. TSMC-44921 / MCI-88392)
@@ -125,7 +125,7 @@ export async function autoVerifyDoctorLicense({ doctorName, regNo, qualification
   return {
     verified: isValid,
     status: isValid ? 'MCI_VERIFIED' : 'PENDING_REVIEW',
-    badge: isValid ? '🩺 NMC / State Council Verified' : '⚠️ License Pending',
+    badge: isValid ? 'NMC / State Council Verified' : 'License Pending',
     verificationId: licenseId,
     confidenceScore: isValid ? confidenceScore.toFixed(1) : '48.5',
     details: {
@@ -146,7 +146,7 @@ export async function autoVerifyDoctorLicense({ doctorName, regNo, qualification
       ]
     },
     message: isValid
-      ? `🩺 Auto-Verified with ${matchedCouncil.name}! Medical Council License Active & Authenticated.`
-      : `⚠️ License number validation pending. Admin verification required.`
+      ? `Auto-Verified with ${matchedCouncil.name}! Medical Council License Active & Authenticated.`
+      : `License number validation pending. Admin verification required.`
   };
 }

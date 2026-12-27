@@ -58,7 +58,7 @@ export default function CertificateVerificationModal({ isOpen, onClose, data, ty
               <ShieldCheck className="w-7 h-7 text-emerald-400 shrink-0" />
               <div>
                 <strong className="text-sm text-emerald-300 block font-bold">
-                  {data.badge || (isHospital ? '✅ Govt Verified Hospital' : '🩺 NMC / State Council Verified')}
+                  {data.badge || (isHospital ? 'Govt Verified Hospital' : 'NMC / State Council Verified')}
                 </strong>
                 <span className="text-[11px] text-slate-400">
                   Verification ID: <span className="font-mono text-cyan-300 font-bold">{data.verificationId || 'NMC-VER-2026-994'}</span>

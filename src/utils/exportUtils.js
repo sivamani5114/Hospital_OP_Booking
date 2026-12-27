@@ -62,7 +62,7 @@ export function printPdfReport(title, headers, rows) {
       </style>
     </head>
     <body>
-      <h1>🏥 CarePulse — ${title}</h1>
+      <h1>CarePulse — ${title}</h1>
       <p class="meta">Generated on: ${new Date().toLocaleString('en-IN')} | CarePulse Hospital OP Management System</p>
       <table>
         <thead>
@@ -141,18 +141,18 @@ export function printOpTicketReceipt(ticket) {
         </div>
 
         <table class="details-table">
-          <tr><td class="label">👨‍⚕️ Consulting Doctor</td><td class="val">${ticket.doctorName} (${ticket.department || 'General'})</td></tr>
-          <tr><td class="label">🏥 Hospital Name</td><td class="val">${ticket.hospitalName}</td></tr>
-          <tr><td class="label">🗓️ Appointment Date</td><td class="val">${ticket.date}</td></tr>
-          <tr><td class="label">⏰ Appointment Time</td><td class="val">${ticket.time}</td></tr>
-          <tr><td class="label">👤 Patient Full Name</td><td class="val">${ticket.userName}</td></tr>
-          <tr><td class="label">📞 Patient Phone</td><td class="val">${ticket.userPhone}</td></tr>
-          <tr><td class="label">💰 OP Consultation Fee</td><td class="val amount">₹${ticket.opFee} (Paid Online)</td></tr>
-          <tr><td class="label">💳 Payment Method</td><td class="val">${ticket.paymentMethod || 'UPI QR / NetBanking'}</td></tr>
+          <tr><td class="label">Consulting Doctor</td><td class="val">${ticket.doctorName} (${ticket.department || 'General'})</td></tr>
+          <tr><td class="label">Hospital Name</td><td class="val">${ticket.hospitalName}</td></tr>
+          <tr><td class="label">Appointment Date</td><td class="val">${ticket.date}</td></tr>
+          <tr><td class="label">Appointment Time</td><td class="val">${ticket.time}</td></tr>
+          <tr><td class="label">Patient Full Name</td><td class="val">${ticket.userName}</td></tr>
+          <tr><td class="label">Patient Phone</td><td class="val">${ticket.userPhone}</td></tr>
+          <tr><td class="label">OP Consultation Fee</td><td class="val amount">₹${ticket.opFee} (Paid Online)</td></tr>
+          <tr><td class="label">Payment Method</td><td class="val">${ticket.paymentMethod || 'UPI QR / NetBanking'}</td></tr>
         </table>
 
         <div class="footer">
-          🔒 <strong>Official Verified Digital OP Pass</strong><br/>
+ <strong>Official Verified Digital OP Pass</strong><br/>
           Present this ticket at the hospital OP counter on arrival. Generated on ${new Date().toLocaleString('en-IN')}
         </div>
       </div>

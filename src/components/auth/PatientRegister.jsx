@@ -26,17 +26,17 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
 
     const phoneCheck = validateIndianMobile(patientForm.phone);
     if (!phoneCheck.valid) {
-      showToast('❌ ' + phoneCheck.error, 'error');
+      showToast('' + phoneCheck.error, 'error');
       return;
     }
 
     if (patientForm.password !== patientForm.confirmPassword) {
-      showToast('❌ Passwords do not match!', 'error');
+      showToast('Passwords do not match!', 'error');
       return;
     }
 
     if (patientForm.password.length < 6) {
-      showToast('❌ Password must be at least 6 characters!', 'error');
+      showToast('Password must be at least 6 characters!', 'error');
       return;
     }
 
@@ -81,17 +81,14 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
         {/* Highlights */}
         <div className="space-y-4 my-8 relative z-10">
           {[
-            { icon: '🎫', title: 'Instant OP Token Booking', desc: 'Skip long physical queues with live queue tokens' },
-            { icon: '🩺', title: 'Top Hospital Doctors', desc: 'Consult verified specialist doctors across cities' },
-            { icon: '📱', title: 'SMS & WhatsApp Updates', desc: 'Real-time notifications on doctor consultation status' },
-            { icon: '📄', title: 'Digital OPD Receipts', desc: 'Instant downloadable receipts with doctor details' },
+            { title: 'Instant OP Token Booking', desc: 'Skip long physical queues with live queue tokens' },
+            { title: 'Top Hospital Doctors', desc: 'Consult verified specialist doctors across cities' },
+            { title: 'SMS & WhatsApp Updates', desc: 'Real-time notifications on doctor consultation status' },
+            { title: 'Digital OPD Receipts', desc: 'Instant downloadable receipts with doctor details' },
           ].map((f, i) => (
-            <div key={i} className="flex items-start gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80 backdrop-blur-sm">
-              <span className="text-lg shrink-0 mt-0.5">{f.icon}</span>
-              <div>
-                <p className="text-white font-bold text-xs">{f.title}</p>
-                <p className="text-slate-400 text-[11px] font-medium">{f.desc}</p>
-              </div>
+            <div key={i} className="bg-slate-900/60 p-3.5 rounded-2xl border border-slate-800/80 backdrop-blur-sm">
+              <p className="text-white font-bold text-xs">{f.title}</p>
+              <p className="text-slate-400 text-[11px] font-medium">{f.desc}</p>
             </div>
           ))}
         </div>
@@ -167,7 +164,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                     </span>
                   ) : patientForm.phone.length > 0 && !/^[6-9]/.test(patientForm.phone) ? (
                     <span className="text-[10px] text-rose-400 font-bold">
-                      ⚠️ Must start with 6, 7, 8, or 9
+                      Must start with 6, 7, 8, or 9
                     </span>
                   ) : patientForm.phone.length > 0 ? (
                     <span className="text-[10px] text-cyan-400 font-mono">
@@ -179,7 +176,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                 <div className="flex gap-3 w-full">
                   <div className="relative flex-1 flex items-center">
                     <div className="absolute left-3.5 flex items-center gap-1 text-slate-400 font-bold text-xs select-none pointer-events-none border-r border-slate-700 pr-2.5">
-                      <span>🇮🇳</span>
+                      <span></span>
                       <span className="font-mono text-slate-300">+91</span>
                     </div>
                     <input

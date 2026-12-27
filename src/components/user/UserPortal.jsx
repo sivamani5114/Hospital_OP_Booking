@@ -239,7 +239,7 @@ export default function UserPortal() {
       userId: currentUser?._id,
       type: 'BOOKING',
       bookingId: newBk._id,
-      icon: '✅',
+      icon: '',
       title: 'OP Booking Confirmed!',
       message: `Your appointment with ${bookingDoctor?.doctorName} at ${hosp?.hospitalName} is confirmed for ${bookingDate} at ${bookingTime}. Txn ID: ${paymentTxnId || generatedRef}. Payment: ${method}.`,
     });
@@ -320,9 +320,9 @@ export default function UserPortal() {
     setProfileForm(prev => ({ ...prev, newPassword: '' }));
     setIsEditingProfile(false);
     if (showToast) {
-      showToast('✅ Profile updated successfully!', 'success');
+      showToast('Profile updated successfully!', 'success');
     } else {
-      alert('✅ Profile updated successfully!');
+      alert('Profile updated successfully!');
     }
   };
 
@@ -331,7 +331,7 @@ export default function UserPortal() {
     deleteUser(currentUser._id);
     logout();
     if (showToast) {
-      showToast('🗑️ Your CarePulse User Account has been permanently deleted.', 'info');
+      showToast('Your CarePulse User Account has been permanently deleted.', 'info');
     } else {
       alert('Your account has been deleted.');
     }
@@ -351,9 +351,9 @@ export default function UserPortal() {
     addNotification({
       userId: currentUser._id,
       type: 'REVIEW',
-      icon: '⭐',
+      icon: '',
       title: 'Review Submitted!',
-      message: `You gave ${reviewStars} ⭐ to Dr. ${reviewBooking.doctorName}. Thank you for your feedback!`,
+      message: `You gave ${reviewStars} to Dr. ${reviewBooking.doctorName}. Thank you for your feedback!`,
     });
     setReviewBooking(null);
     setReviewStars(0);
@@ -646,7 +646,7 @@ export default function UserPortal() {
                           <PhoneCall className="w-3 h-3 text-emerald-600" /> Call Hospital
                         </a>
                         <a
-                          href={`https://api.whatsapp.com/send?phone=91${(hosp?.phone || '9123456789').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`🏥 *Enquiry regarding Dr. ${doc.doctorName}*\n\nHello ${hosp?.hospitalName}, I would like to enquire about appointment consultation timings for Dr. ${doc.doctorName} (${doc.specialization}).`)}`}
+                          href={`https://api.whatsapp.com/send?phone=91${(hosp?.phone || '9123456789').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`*Enquiry regarding Dr. ${doc.doctorName}*\n\nHello ${hosp?.hospitalName}, I would like to enquire about appointment consultation timings for Dr. ${doc.doctorName} (${doc.specialization}).`)}`}
                           target="_blank"
                           rel="noopener noreferrer"
                           className="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 p-1.5 rounded-lg text-[11px] inline-flex items-center justify-center transition-all cursor-pointer"
@@ -778,7 +778,7 @@ export default function UserPortal() {
                   </h3>
                   <p className="text-xs text-slate-400">{h.address}, {h.area}, {h.city}</p>
 
-                  {/* 📍 Google Maps Navigation Button */}
+                  {/* Google Maps Navigation Button */}
                   <div className="flex items-center justify-between pt-1">
                     <p className="text-xs text-slate-500">Contact: {h.phone}</p>
                     <a
@@ -788,11 +788,11 @@ export default function UserPortal() {
                       onClick={(e) => e.stopPropagation()}
                       className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 transition-all"
                     >
-                      <MapPin className="w-3 h-3 text-emerald-400" /> Google Maps 📍
+                      <MapPin className="w-3 h-3 text-emerald-400" /> Google Maps
                     </a>
                   </div>
 
-                  {/* 🏥 Real-time Emergency Beds Availability Widget */}
+                  {/* Real-time Emergency Beds Availability Widget */}
                   <div className="bg-slate-950 p-2.5 rounded-xl border border-slate-800/80 grid grid-cols-3 gap-1 text-center">
                     <div className="bg-slate-900/60 p-1.5 rounded-lg border border-slate-800">
                       <span className="text-[9px] text-slate-400 block font-bold">ICU BEDS</span>
@@ -804,7 +804,7 @@ export default function UserPortal() {
                     </div>
                     <div className="bg-slate-900/60 p-1.5 rounded-lg border border-slate-800">
                       <span className="text-[9px] text-slate-400 block font-bold">AMBULANCE</span>
-                      <span className="text-[10px] font-extrabold text-rose-400">24/7 Ready 🚑</span>
+                      <span className="text-[10px] font-extrabold text-rose-400">24/7 Ready</span>
                     </div>
                   </div>
 
@@ -1004,7 +1004,7 @@ export default function UserPortal() {
                       <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
                         <ShieldCheck className="w-3.5 h-3.5 text-cyan-400" /> Security Status
                       </span>
-                      <p className="text-sm font-semibold text-emerald-400">Password Protected 🔒</p>
+                      <p className="text-sm font-semibold text-emerald-400">Password Protected</p>
                     </div>
 
                     {/* Address */}
@@ -1284,12 +1284,12 @@ export default function UserPortal() {
                           />
                           {patientDetails.phone && patientDetails.phone.length > 0 && patientDetails.phone.length < 10 && (
                             <p className="text-[10px] text-amber-400 mt-1 font-medium">
-                              ⚠️ Enter complete 10 digits ({10 - patientDetails.phone.length} remaining)
+                              Enter complete 10 digits ({10 - patientDetails.phone.length} remaining)
                             </p>
                           )}
                           {patientDetails.phone && patientDetails.phone.length === 10 && !/^[6-9]/.test(patientDetails.phone) && (
                             <p className="text-[10px] text-rose-400 mt-1 font-medium">
-                              ⚠️ Number must start with 6, 7, 8, or 9
+                              Number must start with 6, 7, 8, or 9
                             </p>
                           )}
                           {patientDetails.phone && patientDetails.phone.length === 10 && /^[6-9]\d{9}$/.test(patientDetails.phone) && (
@@ -1480,9 +1480,9 @@ export default function UserPortal() {
                         <label className="text-xs font-bold text-slate-700 block mb-2">1. Select Preferred UPI App:</label>
                         <div className="grid grid-cols-3 gap-2.5">
                           {[
-                            { id: 'GPAY', name: 'Google Pay', icon: '🟢', color: 'border-emerald-300 hover:border-emerald-500' },
-                            { id: 'PHONEPE', name: 'PhonePe', icon: '🟣', color: 'border-purple-300 hover:border-purple-500' },
-                            { id: 'PAYTM', name: 'Paytm UPI', icon: '🔵', color: 'border-blue-300 hover:border-blue-500' }
+                            { id: 'GPAY', name: 'Google Pay', icon: '', color: 'border-emerald-300 hover:border-emerald-500' },
+                            { id: 'PHONEPE', name: 'PhonePe', icon: '', color: 'border-purple-300 hover:border-purple-500' },
+                            { id: 'PAYTM', name: 'Paytm UPI', icon: '', color: 'border-blue-300 hover:border-blue-500' }
                           ].map(app => (
                             <button
                               key={app.id}
@@ -1520,9 +1520,9 @@ export default function UserPortal() {
                             onClick={() => {
                               if (customUpiId.includes('@')) {
                                 setIsUpiIdVerified(true);
-                                showToast('✅ UPI ID Verified Successfully!', 'success');
+                                showToast('UPI ID Verified Successfully!', 'success');
                               } else {
-                                showToast('❌ Please enter a valid UPI ID (e.g. user@okaxis)', 'error');
+                                showToast('Please enter a valid UPI ID (e.g. user@okaxis)', 'error');
                               }
                             }}
                             className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer shadow-xs active:scale-95 transition-all"
@@ -1718,9 +1718,9 @@ export default function UserPortal() {
 
                       <div className="space-y-2.5">
                         {[
-                          { id: 'AMAZON_PAY', name: 'Amazon Pay Balance & UPI', icon: '🛒', desc: 'Instant 1-Click Pay' },
-                          { id: 'PAYTM', name: 'Paytm Wallet & Postpaid', icon: '💳', desc: 'Link and pay via Paytm' },
-                          { id: 'MOBIKWIK', name: 'MobiKwik / ZIP Pay Later', icon: '⚡', desc: 'Pay next month' }
+                          { id: 'AMAZON_PAY', name: 'Amazon Pay Balance & UPI', icon: '', desc: 'Instant 1-Click Pay' },
+                          { id: 'PAYTM', name: 'Paytm Wallet & Postpaid', icon: '', desc: 'Link and pay via Paytm' },
+                          { id: 'MOBIKWIK', name: 'MobiKwik / ZIP Pay Later', icon: '', desc: 'Pay next month' }
                         ].map(w => (
                           <div
                             key={w.id}
@@ -1762,7 +1762,7 @@ export default function UserPortal() {
                       </div>
 
                       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs text-emerald-900 shadow-xs">
-                        <span className="font-bold text-sm block">🏥 Hospital Counter Payment Terms:</span>
+                        <span className="font-bold text-sm block">Hospital Counter Payment Terms:</span>
                         <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-800">
                           <li>Your digital queue token will be confirmed immediately.</li>
                           <li>Please arrive 15 minutes before slot time to pay at the OP Registration Counter.</li>
@@ -1793,10 +1793,10 @@ export default function UserPortal() {
                         </span>
                       </div>
                       <p className="text-[10px] text-slate-500 font-medium">
-                        🏥 {(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.hospitalName}
+                        {(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.hospitalName}
                       </p>
                       <p className="text-[10px] text-slate-600 font-mono pt-1 border-t border-slate-200">
-                        📅 {bookingDate} · ⏰ {bookingTime}
+                        {bookingDate} · {bookingTime}
                       </p>
                     </div>
 
@@ -1863,7 +1863,7 @@ export default function UserPortal() {
                 <div>
                   <p className="text-[10px] text-cyan-400 font-bold tracking-wider mb-1">SECURE PAYMENT GATEWAY</p>
                   <h3 className="font-bold text-white text-lg">
-                    {verifyStep < 2 ? '🔄 Verifying Your Payment...' : '✅ Payment Confirmed!'}
+                    {verifyStep < 2 ? 'Verifying Your Payment...' : 'Payment Confirmed!'}
                   </h3>
                 </div>
 
@@ -1873,7 +1873,7 @@ export default function UserPortal() {
                     <>
                       <div className="absolute inset-0 rounded-full border-4 border-slate-800"></div>
                       <div className="absolute inset-0 rounded-full border-4 border-t-cyan-400 border-r-cyan-400 border-b-transparent border-l-transparent animate-spin"></div>
-                      <div className="text-4xl">🏦</div>
+                      <div className="text-4xl"></div>
                     </>
                   ) : (
                     <div className="w-28 h-28 rounded-full bg-emerald-500/20 border-4 border-emerald-400 flex items-center justify-center animate-pulse">
@@ -1928,7 +1928,7 @@ export default function UserPortal() {
 
                 {verifyStep >= 2 && (
                   <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 w-full">
-                    <p className="text-emerald-400 font-bold text-sm">🎉 Payment Successfully Verified!</p>
+                    <p className="text-emerald-400 font-bold text-sm">Payment Successfully Verified!</p>
                     <p className="text-slate-400 text-[11px] mt-0.5">Opening your OP Appointment Ticket...</p>
                   </div>
                 )}
@@ -1981,15 +1981,15 @@ export default function UserPortal() {
 
               {/* Patient & OP Details */}
               <div className="space-y-1.5 pt-1">
-                <p className="text-white font-bold text-sm">👨‍⚕️ Doctor: {selectedTicket.doctorName}</p>
-                <p className="text-cyan-300 font-semibold">🏥 Hospital: {selectedTicket.hospitalName}</p>
-                <p className="text-slate-300">🗓️ <strong>Date & Time:</strong> {selectedTicket.date} at {selectedTicket.time}</p>
-                <p className="text-slate-300">👤 <strong>User Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
-                <p className="text-slate-300">💰 <strong>Fee Paid:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span></p>
-                <p className="text-slate-300">💳 <strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online (Demo)'}</p>
-                {selectedTicket.tokenNumber && <p className="text-slate-300">🎫 <strong>Queue Token:</strong> <span className="font-extrabold text-cyan-300">{selectedTicket.tokenNumber}</span></p>}
-                <p className="text-slate-300">⏰ <strong>Reporting Time:</strong> {reportingTime(selectedTicket.time)} (30 min before slot)</p>
-                {selectedTicket.hospitalAddress && <p className="text-slate-300">📍 <strong>Hospital Address:</strong> {selectedTicket.hospitalAddress}</p>}
+                <p className="text-white font-bold text-sm">Doctor: {selectedTicket.doctorName}</p>
+                <p className="text-cyan-300 font-semibold">Hospital: {selectedTicket.hospitalName}</p>
+                <p className="text-slate-300"><strong>Date & Time:</strong> {selectedTicket.date} at {selectedTicket.time}</p>
+                <p className="text-slate-300"><strong>User Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
+                <p className="text-slate-300"><strong>Fee Paid:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span></p>
+                <p className="text-slate-300"><strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online (Demo)'}</p>
+                {selectedTicket.tokenNumber && <p className="text-slate-300"><strong>Queue Token:</strong> <span className="font-extrabold text-cyan-300">{selectedTicket.tokenNumber}</span></p>}
+                <p className="text-slate-300"><strong>Reporting Time:</strong> {reportingTime(selectedTicket.time)} (30 min before slot)</p>
+                {selectedTicket.hospitalAddress && <p className="text-slate-300"><strong>Hospital Address:</strong> {selectedTicket.hospitalAddress}</p>}
                 <div className="flex flex-col items-center gap-1.5 pt-2">
                   <TicketQR value={`CarePulseOP|${selectedTicket.bookingId}|${selectedTicket.tokenNumber || ''}|${selectedTicket.date}|${selectedTicket.time}`} />
                   <span className="text-[10px] text-slate-400 font-semibold">Show this QR at reception · {selectedTicket.bookingId}</span>
@@ -2006,7 +2006,7 @@ export default function UserPortal() {
                 }}
                 className="flex-1 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs py-3 rounded-xl shadow-lg flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                📄 Download PDF Sheet
+                Download PDF Sheet
               </button>
               <button
                 onClick={() => {
@@ -2014,7 +2014,7 @@ export default function UserPortal() {
                 }}
                 className="w-1/3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold py-3 rounded-xl border border-slate-700 cursor-pointer"
               >
-                🖨️ Print
+                Print
               </button>
             </div>
           </div>
@@ -2058,7 +2058,7 @@ export default function UserPortal() {
                 disabled={reviewStars === 0}
                 className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold py-3 rounded-xl shadow-lg shadow-amber-500/20 text-xs disabled:opacity-40"
               >
-                Submit Doctor Review ⭐
+                Submit Doctor Review
               </button>
             </div>
           </div>
@@ -2102,7 +2102,7 @@ export default function UserPortal() {
 
                 <div className="flex items-center gap-2">
                   <a
-                    href={`https://api.whatsapp.com/send?phone=91${(selectedHospitalModal.phone || '9123456789').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`🏥 *Enquiry for ${selectedHospitalModal.hospitalName}*\n\nHello, I am looking for OP consultation and doctor timings at your hospital.`)}`}
+                    href={`https://api.whatsapp.com/send?phone=91${(selectedHospitalModal.phone || '9123456789').replace(/\D/g, '').slice(-10)}&text=${encodeURIComponent(`*Enquiry for ${selectedHospitalModal.hospitalName}*\n\nHello, I am looking for OP consultation and doctor timings at your hospital.`)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[11px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1.5 cursor-pointer shadow transition-all"
@@ -2280,7 +2280,7 @@ export default function UserPortal() {
                 <div className="space-y-4">
                   <div className="text-center space-y-1">
                     <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 mx-auto flex items-center justify-center text-cyan-700 text-2xl">
-                      📱
+
                     </div>
                     <h5 className="font-extrabold text-sm text-slate-900">Enter UPI PIN</h5>
                     <p className="text-xs text-slate-500">
@@ -2329,7 +2329,7 @@ export default function UserPortal() {
                 <div className="space-y-4">
                   <div className="text-center space-y-1">
                     <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 mx-auto flex items-center justify-center text-indigo-700 text-2xl">
-                      💳
+
                     </div>
                     <h5 className="font-extrabold text-sm text-slate-900">Bank 3D Secure OTP</h5>
                     <p className="text-xs text-slate-500">

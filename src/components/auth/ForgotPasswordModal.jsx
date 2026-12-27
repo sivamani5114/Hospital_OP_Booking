@@ -119,9 +119,9 @@ export default function ForgotPasswordModal({ isOpen, onClose, role = 'USER', on
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(otp);
 
-    // 🚀 Dispatch Real SMS via Fast2SMS Dual-Route Gateway
+    // Dispatch Real SMS via Fast2SMS Dual-Route Gateway
     sendRealFast2SMS(cleanPhone, otp, (statusMsg, success) => {
-      setErrorMessage(success ? '' : `⚠️ ${statusMsg}`);
+      setErrorMessage(success ? '' : `${statusMsg}`);
     });
 
     setTimeout(() => {
@@ -137,7 +137,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, role = 'USER', on
     setErrorMessage('');
 
     if (enteredOtp.trim() !== generatedOtp.trim()) {
-      setErrorMessage('❌ Invalid OTP Code. Please enter the 6-digit code sent to your WhatsApp/SMS.');
+      setErrorMessage('Invalid OTP Code. Please enter the 6-digit code sent to your WhatsApp/SMS.');
       return;
     }
 
@@ -150,11 +150,11 @@ export default function ForgotPasswordModal({ isOpen, onClose, role = 'USER', on
     const otp = Math.floor(100000 + Math.random() * 900000).toString();
     setGeneratedOtp(otp);
     setOtpTimer(60);
-    setErrorMessage('📲 Resending OTP...');
+    setErrorMessage('Resending OTP...');
 
     // Resend via Fast2SMS Dual-Route Gateway
     sendRealFast2SMS(matchedUser.phone, otp, (statusMsg, success) => {
-      setErrorMessage(success ? `✅ ${statusMsg}` : `⚠️ ${statusMsg}`);
+      setErrorMessage(success ? `${statusMsg}` : `${statusMsg}`);
     });
   };
 
@@ -275,7 +275,7 @@ export default function ForgotPasswordModal({ isOpen, onClose, role = 'USER', on
                 <span className="font-mono text-cyan-300 font-bold">+91 {matchedUser?.phone}</span>
               </div>
               <p className="text-slate-400 text-[11px] pt-1 border-t border-slate-800 leading-relaxed">
-                🔒 A 6-digit security code has been sent directly to your phone SIM inbox (<strong>+91 {matchedUser?.phone}</strong>) via <strong>Fast2SMS Gateway</strong>. Please check your SMS messages and enter the code below.
+                A 6-digit security code has been sent directly to your phone SIM inbox (<strong>+91 {matchedUser?.phone}</strong>) via <strong>Fast2SMS Gateway</strong>. Please check your SMS messages and enter the code below.
               </p>
             </div>
 

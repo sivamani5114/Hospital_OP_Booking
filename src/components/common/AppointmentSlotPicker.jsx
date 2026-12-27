@@ -68,16 +68,16 @@ export default function AppointmentSlotPicker({ doctor, doctorId, existingBookin
     : [];
   const freeCount = slots.filter((s) => !s.isFull && !s.isPast).length;
   const groups = [
-    { label: '🌅 Morning', cls: 'text-amber-400', items: slots.filter((s) => s.minutes < 12 * 60) },
-    { label: '☀️ Afternoon', cls: 'text-orange-400', items: slots.filter((s) => s.minutes >= 12 * 60 && s.minutes < 16 * 60) },
-    { label: '🌙 Evening', cls: 'text-indigo-400', items: slots.filter((s) => s.minutes >= 16 * 60) },
+    { label: 'Morning', cls: 'text-amber-400', items: slots.filter((s) => s.minutes < 12 * 60) },
+    { label: 'Afternoon', cls: 'text-orange-400', items: slots.filter((s) => s.minutes >= 12 * 60 && s.minutes < 16 * 60) },
+    { label: 'Evening', cls: 'text-indigo-400', items: slots.filter((s) => s.minutes >= 16 * 60) },
   ].filter((g) => g.items.length > 0);
 
   return (
     <div className="space-y-4">
       <div>
         <div className="flex justify-between items-center mb-2">
-          <label className="text-slate-400 font-semibold text-xs">📅 Select Appointment Date (Next 2 Weeks)</label>
+          <label className="text-slate-400 font-semibold text-xs">Select Appointment Date (Next 2 Weeks)</label>
           <span className="text-[10px] text-cyan-400 font-mono">14 Days Advance Window</span>
         </div>
         <div className="flex items-center gap-2">
