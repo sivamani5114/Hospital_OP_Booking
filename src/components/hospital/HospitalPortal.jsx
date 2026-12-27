@@ -510,29 +510,29 @@ export default function HospitalPortal() {
                   <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
                       <span className="text-slate-400 text-[10px] uppercase font-semibold block">Account Holder Name</span>
-                      <strong className="text-white text-xs block">{hospital.accountHolderName || hospital.hospitalName}</strong>
+                      <strong className="text-white text-xs block">{hospital.accountHolderName || 'Not added yet'}</strong>
                     </div>
 
                     <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
                       <span className="text-slate-400 text-[10px] uppercase font-semibold block">Bank Name</span>
-                      <span className="text-slate-200 text-xs block">{hospital.bankName || 'HDFC Bank'}</span>
+                      <span className="text-slate-200 text-xs block">{hospital.bankName || 'Not added yet'}</span>
                     </div>
 
                     <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
                       <span className="text-slate-400 text-[10px] uppercase font-semibold block">Bank Account No</span>
                       <span className="font-mono text-cyan-300 font-bold text-xs block">
-                        •••• •••• {(hospital.bankAccountNo || '99881100223344').slice(-4)}
+                        {hospital.bankAccountNo ? `•••• •••• ${hospital.bankAccountNo.slice(-4)}` : 'Not added yet'}
                       </span>
                     </div>
 
                     <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">IFSC Code</span>
-                      <span className="font-mono text-white text-xs block uppercase">{hospital.ifscCode || 'HDFC0000123'}</span>
+                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">IFSC Code ({hospital.accountType || 'Current'})</span>
+                      <span className="font-mono text-white text-xs block uppercase">{hospital.ifscCode || 'Not added yet'}</span>
                     </div>
 
                     <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1 sm:col-span-2">
                       <span className="text-slate-400 text-[10px] uppercase font-semibold block">Hospital Official UPI ID / VPA</span>
-                      <span className="font-mono text-emerald-400 font-bold text-sm block">{hospital.upiId || 'apollohealth@ybl'}</span>
+                      <span className="font-mono text-emerald-400 font-bold text-sm block">{hospital.upiId || 'Not added yet — click Edit Profile to add'}</span>
                     </div>
                   </div>
 
@@ -742,13 +742,25 @@ export default function HospitalPortal() {
                     <input
                       type="text"
                       value={hospProfileForm.ifscCode}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, ifscCode: e.target.value }))}
+                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, ifscCode: e.target.value.toUpperCase() }))}
                       className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white font-mono uppercase"
                       required
                     />
                   </div>
 
-                  <div className="sm:col-span-2">
+                  <div>
+                    <label className="text-slate-300 font-semibold block mb-1">Account Type</label>
+                    <select
+                      value={hospProfileForm.accountType || 'Current'}
+                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, accountType: e.target.value }))}
+                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white"
+                    >
+                      <option value="Current">Current Account</option>
+                      <option value="Savings">Savings Account</option>
+                    </select>
+                  </div>
+
+                  <div>
                     <label className="text-slate-300 font-semibold block mb-1">Official Hospital UPI ID / VPA *</label>
                     <input
                       type="text"

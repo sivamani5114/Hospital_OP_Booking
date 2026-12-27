@@ -2,143 +2,34 @@ import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDb } from '../../context/DbContext';
 import { validateIndianMobile } from '../../utils/validation';
-import { autoVerifyHospitalCertificate } from '../../utils/certVerificationEngine';
-import CertificateVerificationModal from '../common/CertificateVerificationModal';
-import { 
-  Building2, Phone, Mail, MapPin, Lock, ArrowLeft, CheckCircle2, 
-  ShieldCheck, Stethoscope, ArrowRight, Award, Loader2, Upload
+import {
+  Building2, ArrowLeft, CheckCircle2, ShieldCheck,
+  MapPin, Settings, Lock, Info
 } from 'lucide-react';
 
-export default function HospitalRegister({ onGoToLogin, onGoToPatientRegister }) {
+export default function HospitalRegister({ onGoToLogin }) {
   const { showToast } = useAuth();
   const { registerHospitalSelf, users, hospitals } = useDb();
 
-  // Certificate Auto-Verification State
-  const [isVerifyingCert, setIsVerifyingCert] = useState(false);
-  const [certVerificationData, setCertVerificationData] = useState(null);
-  const [showCertVerificationModal, setShowCertVerificationModal] = useState(false);
-
-
-  // 3-Step Hospital Registration State
-  const [hospStep, setHospStep] = useState(1);
-  
   const [hospitalForm, setHospitalForm] = useState({
-    // 1. Basic Details
     hospitalName: '',
-    hospitalType: 'Private', // Private / Government / Corporate / Clinic
-    regNo: '',
+    hospitalType: 'Private',
     establishedYear: '',
     logo: 'https://images.unsplash.com/photo-1587351021759-3e566b6af7cc?w=600&auto=format&fit=crop&q=80',
     logoFileName: '',
-    description: '',
-
-    // 2. Contact Details
     email: '',
     phone: '',
     landline: '',
-    website: '',
-
-    // 3. Address & Location
     city: '',
     area: '',
     address: '',
     mapsUrl: '',
-
-    // 4. Authorized Person Verification
-    authorizedPersonName: '',
-    authorizedPersonDesignation: '',
-    authorizedPersonAadhaarNo: '',
-    authorizedPersonIdProof: '',
-    authorizedPersonIdName: '',
-    authorizedPersonPanNo: '',
-    authorizedPersonPan: '',
-    authorizedPersonPanName: '',
-    authorizationLetterNo: '',
-    authorizationLetter: '',
-    authorizationLetterName: '',
-
-    // 5. Legal Certificates
-    regCertificateNo: '',
-    regCertificate: '',
-    regCertificateName: '',
-    clinicalEstablishmentCertNo: '',
-    clinicalEstablishmentCert: '',
-    clinicalEstablishmentCertName: '',
-    nabhCertificateNo: '',
-    nabhCertificate: '',
-    nabhCertificateName: '',
-    hospitalPanNo: '',
-    hospitalPan: '',
-    hospitalPanName: '',
-    gstCertificateNo: '',
-    gstCertificate: '',
-    gstCertificateName: '',
-    drugLicenseNo: '',
-    drugLicense: '',
-    drugLicenseName: '',
-    biomedicalWasteAuthNo: '',
-    biomedicalWasteAuth: '',
-    biomedicalWasteAuthName: '',
-    fireNocCertNo: '',
-    fireNocCert: '',
-    fireNocCertName: '',
-    tradeLicenseCertNo: '',
-    tradeLicenseCert: '',
-    tradeLicenseCertName: '',
-
-    pan: '',
-    gstNo: '',
-
-    // Facilities & Settings
     facilities: ['Emergency 24/7', 'Pharmacy', 'Laboratory'],
     slotDurationMinutes: '15',
-    sameDayBooking: 'Yes',
     opFee: '500',
-    maxBookingsPerDay: '30',
-
-    // Bank & Payment Details
-    accountHolderName: '',
-    bankAccountNo: '',
-    confirmBankAccountNo: '',
-    bankName: '',
-    ifscCode: '',
-    accountType: 'Current',
-    upiId: '',
-    upiQrCode: '',
-    upiQrCodeName: '',
-    bankProof: '',
-    bankProofName: '',
-
     password: '',
     confirmPassword: ''
   });
-
-
-
-  // Handle Auto Certificate Verification
-  const handleAutoVerifyHospitalCert = async (fileObj, customRegNo) => {
-    setIsVerifyingCert(true);
-    showToast('🔍 AI Scanner: Authenticating Hospital Registration Certificate...', 'info');
-    try {
-      const res = await autoVerifyHospitalCertificate({
-        hospitalName: hospitalForm.hospitalName,
-        regNo: customRegNo || hospitalForm.regCertificateNo,
-        docType: 'HOSPITAL_REGISTRATION',
-        fileName: fileObj ? fileObj.name : hospitalForm.regCertificateName
-      });
-      setCertVerificationData(res);
-      setHospitalForm(prev => ({
-        ...prev,
-        verificationStatus: 'AUTO_VERIFIED',
-        verificationData: res
-      }));
-      showToast(res.message, 'success');
-    } catch (err) {
-      console.error('Cert verification error:', err);
-    } finally {
-      setIsVerifyingCert(false);
-    }
-  };
 
   const handleHospitalSubmit = (e) => {
     e.preventDefault();
@@ -152,628 +43,477 @@ export default function HospitalRegister({ onGoToLogin, onGoToPatientRegister })
       showToast('❌ This phone number is already registered! Please login.', 'error');
       return;
     }
-
+    if (!hospitalForm.password || hospitalForm.password.length < 6) {
+      showToast('❌ Password must be at least 6 characters.', 'error');
+      return;
+    }
     if (hospitalForm.password !== hospitalForm.confirmPassword) {
       showToast('❌ Passwords do not match!', 'error');
       return;
     }
 
     registerHospitalSelf({
-      hospitalName: hospitalForm.hospitalName,
-      phone: hospitalForm.phone,
-      email: hospitalForm.email,
-      city: hospitalForm.city,
-      area: hospitalForm.area,
-      address: hospitalForm.address || `${hospitalForm.area}, ${hospitalForm.city}`,
+      hospitalName: hospitalForm.hospitalName.trim(),
+      hospitalType: hospitalForm.hospitalType,
+      establishedYear: hospitalForm.establishedYear,
+      logo: hospitalForm.logo,
+      phone: phoneCheck.value,
+      email: hospitalForm.email.trim(),
+      landline: hospitalForm.landline.trim(),
+      city: hospitalForm.city.trim(),
+      area: hospitalForm.area.trim(),
+      address: hospitalForm.address.trim() || `${hospitalForm.area.trim()}, ${hospitalForm.city.trim()}`,
+      mapsUrl: hospitalForm.mapsUrl.trim(),
+      facilities: hospitalForm.facilities,
+      slotDurationMinutes: Number(hospitalForm.slotDurationMinutes) || 15,
       hospitalTimings: '09:00 AM - 08:00 PM',
       opFee: Number(hospitalForm.opFee) || 500,
-      emergencyAvailable: true,
-      departments: ['General Medicine', 'Pediatrics', 'Cardiology']
+      emergencyAvailable: hospitalForm.facilities.includes('Emergency 24/7'),
+      departments: ['General Medicine', 'Pediatrics', 'Cardiology'],
+      accountHolderName: '',
+      bankName: '',
+      bankAccountNo: '',
+      ifscCode: '',
+      accountType: 'Current',
+      upiId: ''
     }, hospitalForm.password);
 
-    showToast('✅ Hospital registered! Pending Admin approval.', 'success');
+    showToast('✅ Hospital registered! Add bank details in Hospital Profile after approval.', 'success');
     if (onGoToLogin) {
       setTimeout(() => onGoToLogin(), 1500);
     }
   };
 
   return (
-    <div className="flex-1 flex flex-col md:flex-row items-stretch w-full bg-slate-950 text-slate-100">
+    <div className="flex-1 flex flex-col md:flex-row items-stretch w-full bg-white">
 
-      {/* ═══ LEFT BRANDING PANEL (hidden on mobile) ═══ */}
-      <div className="hidden lg:flex flex-col justify-between w-[380px] lg:w-[420px] flex-shrink-0 bg-gradient-to-br from-slate-900 via-emerald-950/40 to-slate-900 border-r border-slate-800/80 p-8 lg:p-12 relative overflow-hidden">
-        {/* Glow Effects */}
-        <div className="absolute top-0 left-0 w-72 h-72 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
-        <div className="absolute bottom-0 right-0 w-72 h-72 bg-teal-500/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+      {/* Left Branding Panel */}
+      <div className="on-dark hidden lg:flex flex-col justify-between w-[380px] xl:w-[420px] flex-shrink-0 bg-gradient-to-br from-emerald-700 via-teal-800 to-emerald-950 p-8 lg:p-12 relative overflow-hidden text-white">
+        <div className="absolute -top-20 -left-20 w-72 h-72 bg-emerald-400/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div className="absolute -bottom-20 -right-20 w-72 h-72 bg-teal-400/20 rounded-full blur-3xl pointer-events-none"></div>
 
-        {/* Logo + Brand */}
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-8">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-emerald-500 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+            <div className="w-11 h-11 rounded-2xl bg-white/15 border border-white/25 flex items-center justify-center backdrop-blur-sm">
               <Building2 className="w-6 h-6 text-white" />
             </div>
             <div>
-              <span className="text-white font-extrabold text-xl font-outfit tracking-tight block">CarePulse OP</span>
-              <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider">Hospital Portal</span>
+              <span className="text-white font-extrabold text-xl font-outfit tracking-tight block leading-none">CarePulse OP</span>
+              <span className="text-[10px] text-emerald-200 font-bold uppercase tracking-widest mt-1 block">Hospital Desk</span>
             </div>
           </div>
 
           <h2 className="text-3xl font-extrabold text-white leading-tight mb-3 font-outfit">
             Register Your<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-400">
-              Hospital / Clinic
-            </span>
+            <span className="text-emerald-200">Hospital / Clinic</span>
           </h2>
-          <p className="text-slate-300 text-xs leading-relaxed">
-            Join 150+ verified healthcare institutions on CarePulse. Accept online OP bookings, configure doctor consultation slots, track daily revenue, and deliver digital prescriptions seamlessly.
+          <p className="text-emerald-100/90 text-xs leading-relaxed">
+            Quick single-step hospital onboarding. Manage doctor schedules, real-time OP queues, and add bank & UPI details securely inside your Hospital Profile.
           </p>
         </div>
 
-        {/* Highlights */}
-        <div className="space-y-4 my-8 relative z-10">
+        <div className="space-y-3 my-8 relative z-10">
           {[
-            { icon: '👨‍⚕️', title: 'Manage Doctors & Slots', desc: 'Add verified doctors with license numbers' },
+            { icon: '👨‍⚕️', title: 'Manage Doctors & Slots', desc: 'Add doctors with custom timings & fees' },
             { icon: '📋', title: 'Real-Time OP Queue', desc: 'Live token counter and queue management' },
-            { icon: '📄', title: 'Digital Prescriptions', desc: 'Attach prescription notes to patient records' },
+            { icon: '🏦', title: 'Bank Details in Profile', desc: 'Add settlement bank & UPI ID anytime after signup' },
             { icon: '📊', title: 'Revenue & Reports', desc: 'Instant daily OP collection summaries' },
           ].map((f, i) => (
-            <div key={i} className="flex items-start gap-3 bg-slate-900/60 p-3 rounded-2xl border border-slate-800/80 backdrop-blur-sm">
-              <span className="text-xl mt-0.5">{f.icon}</span>
+            <div key={i} className="flex items-start gap-3 bg-white/10 p-3 rounded-2xl border border-white/15 backdrop-blur-sm">
+              <span className="text-lg mt-0.5">{f.icon}</span>
               <div>
                 <p className="text-white font-semibold text-xs">{f.title}</p>
-                <p className="text-slate-400 text-[11px]">{f.desc}</p>
+                <p className="text-emerald-100/80 text-[11px]">{f.desc}</p>
               </div>
             </div>
           ))}
         </div>
 
-        <div className="text-[11px] text-emerald-300/80 flex items-center gap-1.5 pt-4 border-t border-slate-800/80 relative z-10">
-          <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>Hospital Registration</span>
+        <div className="text-[11px] text-emerald-100/85 flex items-center gap-1.5 pt-4 border-t border-white/15 relative z-10">
+          <ShieldCheck className="w-4 h-4 text-emerald-200 shrink-0" />
+          <span>Single-Step Hospital Registration</span>
         </div>
       </div>
 
-      {/* ═══ RIGHT REGISTRATION FORM PANEL (100% True Edge to Edge) ═══ */}
-      <div className="flex-1 flex flex-col w-full bg-slate-950/60">
-        {/* Top Header Bar */}
-        <div className="flex items-center justify-between px-6 sm:px-10 py-4 border-b border-slate-800/80 glass-panel w-full">
+      {/* Right Single-Step Form Panel */}
+      <div className="flex-1 flex flex-col w-full bg-slate-50/50">
+        <div className="flex items-center justify-between px-4 sm:px-8 py-3.5 border-b border-slate-200 bg-white w-full">
           <button
             type="button"
             onClick={onGoToLogin}
-            className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-white font-semibold transition-colors cursor-pointer"
+            className="flex items-center gap-1.5 text-xs text-slate-600 hover:text-slate-900 font-semibold transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Hospital Desk Login
           </button>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+            Single Step
+          </span>
         </div>
 
-        {/* Form Container (100% Full Width Edge to Edge Layout) */}
-        <div className="flex-1 p-6 sm:p-10 lg:p-14 w-full flex flex-col justify-start">
-          <div className="w-full space-y-6">
-            
-            {/* Title Header */}
+        <div className="flex-1 p-4 sm:p-8 lg:p-12 w-full">
+          <div className="w-full max-w-4xl mx-auto space-y-6">
+
             <div>
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center mb-3 text-emerald-400 shadow-md">
-                <Building2 className="w-6 h-6" />
+              <div className="w-11 h-11 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-3 text-emerald-700">
+                <Building2 className="w-5 h-5" />
               </div>
-              <h2 className="text-2xl sm:text-4xl font-extrabold font-outfit text-white">Hospital Registration & Verification</h2>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1">3-Step official registration for Super Admin document audit and live portal onboarding.</p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold font-outfit text-slate-900">Hospital Registration</h2>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+                Complete all details in one simple form. Bank & UPI details can be added later in Hospital Profile.
+              </p>
             </div>
 
-            <form onSubmit={handleHospitalSubmit} className="space-y-6 w-full">
-              
-              {/* Step Navigation Pill Indicator (100% Full Width) */}
-              <div className="bg-slate-900 p-2 rounded-2xl border border-slate-800 flex items-center justify-between text-xs font-bold gap-2 w-full">
-                <button
-                  type="button"
-                  onClick={() => setHospStep(1)}
-                  className={`flex-1 py-3 rounded-xl text-center transition-all cursor-pointer ${
-                    hospStep === 1 ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Step 1: Basic & Contact
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHospStep(2)}
-                  className={`flex-1 py-2.5 rounded-xl text-center transition-all cursor-pointer ${
-                    hospStep === 2 ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Step 2: Legal Docs & Settings
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setHospStep(3)}
-                  className={`flex-1 py-2.5 rounded-xl text-center transition-all cursor-pointer ${
-                    hospStep === 3 ? 'bg-emerald-600 text-white shadow-lg' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  Step 3: Bank Details 💳
-                </button>
-              </div>
+            <form onSubmit={handleHospitalSubmit} className="space-y-5 text-xs w-full">
 
-              {/* STEP 1: Basic Info & Contact */}
-              {hospStep === 1 && (
-                <div className="space-y-5 animate-fadeIn text-xs w-full">
-                  {/* Hospital Name & Type */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-                    <div className="w-full">
-                      <label className="text-slate-300 font-semibold block mb-1.5">Hospital Name *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Apollo Health City"
-                        value={hospitalForm.hospitalName}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, hospitalName: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-emerald-500 shadow-sm"
-                        required
-                      />
-                    </div>
+              {/* 1. Basic & Contact Details */}
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                  <Building2 className="w-4 h-4 text-emerald-600" /> Basic & Contact Details
+                </h3>
 
-                    <div className="w-full">
-                      <label className="text-slate-300 font-semibold block mb-1.5">Hospital Type *</label>
-                      <select
-                        value={hospitalForm.hospitalType}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, hospitalType: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-emerald-500 shadow-sm"
-                      >
-                        <option value="Private">Private Hospital</option>
-                        <option value="Government">Government Hospital</option>
-                        <option value="Corporate">Corporate Multi-Speciality</option>
-                        <option value="Clinic">Polyclinic / Specialty Clinic</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Hospital Photo */}
-                  <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 space-y-2.5 w-full">
-                    <label className="text-slate-300 font-semibold block text-xs">Upload Hospital Building Photo / Logo *</label>
-                    <div className="flex items-center gap-3 w-full">
-                      {hospitalForm.logo && (
-                        <img src={hospitalForm.logo} className="w-12 h-12 rounded-xl object-cover border border-emerald-500/50 shadow shrink-0" alt="Hospital Preview" />
-                      )}
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files[0];
-                          if (file) {
-                            const reader = new FileReader();
-                            reader.onloadend = () => {
-                              setHospitalForm(prev => ({ ...prev, logo: reader.result, logoFileName: file.name }));
-                              showToast(`🏥 Hospital Photo Uploaded: ${file.name}`, 'success');
-                            };
-                            reader.readAsDataURL(file);
-                          }
-                        }}
-                        className="flex-1 w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-xs text-slate-300 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1 file:mr-2 file:font-bold cursor-pointer"
-                      />
-                    </div>
-                    {hospitalForm.logoFileName && (
-                      <span className="text-[10px] text-emerald-400 font-bold block">
-                        ✓ Photo Selected: {hospitalForm.logoFileName}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Reg No & Est Year */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-
-                    <div className="w-full">
-                      <label className="text-slate-300 font-semibold block mb-1.5">Established Year</label>
-                      <input
-                        type="number"
-                        placeholder="e.g. 2012"
-                        value={hospitalForm.establishedYear}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, establishedYear: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-emerald-500 shadow-sm"
-                      />
-                    </div>
-                  </div>
-
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <div className="flex items-center justify-between mb-1">
-                      <label className="text-slate-300 font-semibold block text-xs">Hospital Phone Number (10 Digits) *</label>
-                      {hospitalForm.phone.length === 10 && /^[6-9]\d{9}$/.test(hospitalForm.phone) ? (
-                        <span className="text-[10px] text-emerald-400 font-bold flex items-center gap-1">
-                          <CheckCircle2 className="w-3 h-3" /> Valid Mobile Number
-                        </span>
-                      ) : hospitalForm.phone.length > 0 && !/^[6-9]/.test(hospitalForm.phone) ? (
-                        <span className="text-[10px] text-rose-400 font-bold">
-                          ⚠️ Must start with 6, 7, 8, or 9
-                        </span>
-                      ) : hospitalForm.phone.length > 0 ? (
-                        <span className="text-[10px] text-emerald-400 font-mono">
-                          {hospitalForm.phone.length}/10 digits
-                        </span>
-                      ) : null}
-                    </div>
-
-                    <div className="flex gap-2">
-                      <div className="relative flex-1 flex items-center">
-                        <div className="absolute left-3 flex items-center gap-1 text-slate-400 font-bold text-xs select-none pointer-events-none border-r border-slate-700 pr-2">
-                          <span>🇮🇳</span>
-                          <span className="font-mono text-slate-300">+91</span>
-                        </div>
-                        <input
-                          type="tel"
-                          inputMode="numeric"
-                          maxLength={10}
-                          placeholder="Enter 10-digit hospital phone"
-                          value={hospitalForm.phone}
-                          onChange={(e) => {
-                            setHospitalForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }));
-                          }}
-                          className={`w-full bg-slate-900 border rounded-xl pl-20 pr-3 py-3 text-xs text-white font-mono tracking-wider outline-none ${
-                            'border-slate-800 focus:border-emerald-500'
-                          }`}
-                          required
-                        />
-                      </div>
-
-                    </div>
-                  </div>
-
-
-                  {/* Email & Landline */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Official Hospital Email *</label>
-                      <input
-                        type="email"
-                        placeholder="e.g. contact@hospital.com"
-                        value={hospitalForm.email}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, email: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white outline-none focus:border-emerald-500"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Landline Number (Optional)</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. 040-23456789"
-                        value={hospitalForm.landline}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, landline: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white outline-none focus:border-emerald-500"
-                      />
-                    </div>
-                  </div>
-
-                  {/* City & Area */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">City *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Hyderabad / Vijayawada"
-                        value={hospitalForm.city}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, city: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white outline-none focus:border-emerald-500"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Area / Locality *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Jubilee Hills / MG Road"
-                        value={hospitalForm.area}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, area: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white outline-none focus:border-emerald-500"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  {/* Google Maps Location */}
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Google Maps Location Link *</label>
-                    <div className="flex gap-2 mb-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const searchQuery = hospitalForm.hospitalName || hospitalForm.city || 'Hospital near me';
-                          const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(searchQuery)}`;
-                          window.open(mapsUrl, '_blank');
-                          setHospitalForm(prev => ({ ...prev, mapsUrl: prev.mapsUrl || mapsUrl }));
-                        }}
-                        className="flex-1 bg-cyan-950/40 hover:bg-cyan-900/60 text-cyan-300 border border-cyan-500/40 text-xs font-bold py-2.5 rounded-xl cursor-pointer"
-                      >
-                        🗺️ Open Google Maps to Select Pin
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if ("geolocation" in navigator) {
-                            navigator.geolocation.getCurrentPosition((position) => {
-                              const lat = position.coords.latitude;
-                              const lng = position.coords.longitude;
-                              const gpsLink = `https://www.google.com/maps?q=${lat},${lng}`;
-                              setHospitalForm(prev => ({ ...prev, mapsUrl: gpsLink }));
-                              showToast(`📍 Device GPS Captured! (${lat.toFixed(4)}, ${lng.toFixed(4)})`, 'success');
-                            });
-                          }
-                        }}
-                        className="bg-emerald-950/40 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-500/40 text-xs font-bold px-3 py-2.5 rounded-xl cursor-pointer"
-                      >
-                        🎯 Auto GPS Pin
-                      </button>
-                    </div>
-
-                    <input
-                      type="url"
-                      placeholder="https://www.google.com/maps?q=latitude,longitude"
-                      value={hospitalForm.mapsUrl}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, mapsUrl: e.target.value }))}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3 text-white text-xs font-mono outline-none focus:border-emerald-500"
-                      required
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => setHospStep(2)}
-                    className="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 cursor-pointer transition-all active:scale-[0.98]"
-                  >
-                    Proceed to Step 2: Legal Docs & OP Settings →
-                  </button>
-                </div>
-              )}
-
-              {/* STEP 2: Legal Docs & Settings */}
-              {hospStep === 2 && (
-                <div className="space-y-4 animate-fadeIn text-xs">
-                  
-                  {/* Facilities Checkboxes */}
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1.5">Hospital Facilities Available</label>
-                    <div className="grid grid-cols-2 gap-2 bg-slate-900 p-3 rounded-xl border border-slate-800 text-[11px]">
-                      {[
-                        'Emergency 24/7', 'Pharmacy', 'Laboratory', 'Radiology / X-Ray', 
-                        'CT Scan', 'MRI', 'ICU', 'Ambulance 24/7', 'Blood Bank', 'Operation Theatre'
-                      ].map((facility) => {
-                        const isChecked = hospitalForm.facilities.includes(facility);
-                        return (
-                          <label key={facility} className="flex items-center gap-2 cursor-pointer text-slate-300">
-                            <input
-                              type="checkbox"
-                              checked={isChecked}
-                              onChange={(e) => {
-                                if (e.target.checked) {
-                                  setHospitalForm(prev => ({ ...prev, facilities: [...prev.facilities, facility] }));
-                                } else {
-                                  setHospitalForm(prev => ({ ...prev, facilities: prev.facilities.filter(f => f !== facility) }));
-                                }
-                              }}
-                              className="rounded accent-emerald-500"
-                            />
-                            <span>{facility}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Fee & Slot duration */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Base OP Fee (₹) *</label>
-                      <input
-                        type="number"
-                        placeholder="500"
-                        value={hospitalForm.opFee}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, opFee: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">OP Slot Duration</label>
-                      <select
-                        value={hospitalForm.slotDurationMinutes}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, slotDurationMinutes: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                      >
-                        <option value="10">10 Minutes</option>
-                        <option value="15">15 Minutes</option>
-                        <option value="20">20 Minutes</option>
-                        <option value="30">30 Minutes</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  {/* Password & Confirm Password */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Hospital Password *</label>
-                      <input
-                        type="password"
-                        placeholder="••••••••"
-                        value={hospitalForm.password}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, password: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Confirm Password *</label>
-                      <input
-                        type="password"
-                        placeholder="••••••••"
-                        value={hospitalForm.confirmPassword}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setHospStep(1)}
-                      className="w-1/3 bg-slate-800 text-slate-300 font-bold py-3 rounded-xl cursor-pointer"
-                    >
-                      ← Back
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setHospStep(3)}
-                      className="w-2/3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl shadow-lg cursor-pointer transition-all"
-                    >
-                      Proceed to Step 3: Bank Details & QR Code →
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* STEP 3: Bank Details */}
-              {hospStep === 3 && (
-                <div className="space-y-4 animate-fadeIn text-xs">
-                  <div className="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 space-y-3">
-                    <h4 className="font-bold text-amber-300 text-xs">💳 Business Bank Account Details</h4>
-
-                    <div>
-                      <label className="text-slate-300 font-semibold block mb-1">Account Holder Name *</label>
-                      <input
-                        type="text"
-                        placeholder="e.g. Apollo Health City Pvt Ltd"
-                        value={hospitalForm.accountHolderName}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, accountHolderName: e.target.value }))}
-                        className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        required
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div>
-                        <label className="text-slate-300 font-semibold block mb-1">Bank Account Number *</label>
-                        <input
-                          type="password"
-                          placeholder="e.g. 99881100223344"
-                          value={hospitalForm.bankAccountNo}
-                          onChange={(e) => setHospitalForm(prev => ({ ...prev, bankAccountNo: e.target.value }))}
-                          className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-mono"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-slate-300 font-semibold block mb-1">Confirm Account Number *</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. 99881100223344"
-                          value={hospitalForm.confirmBankAccountNo}
-                          onChange={(e) => setHospitalForm(prev => ({ ...prev, confirmBankAccountNo: e.target.value }))}
-                          className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-mono"
-                          required
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      <div>
-                        <label className="text-slate-300 font-semibold block mb-1">Bank Name *</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. HDFC Bank"
-                          value={hospitalForm.bankName}
-                          onChange={(e) => setHospitalForm(prev => ({ ...prev, bankName: e.target.value }))}
-                          className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-slate-300 font-semibold block mb-1">IFSC Code *</label>
-                        <input
-                          type="text"
-                          placeholder="e.g. HDFC0000123"
-                          value={hospitalForm.ifscCode}
-                          onChange={(e) => setHospitalForm(prev => ({ ...prev, ifscCode: e.target.value }))}
-                          className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white uppercase font-mono"
-                          required
-                        />
-                      </div>
-
-                      <div>
-                        <label className="text-slate-300 font-semibold block mb-1">Account Type</label>
-                        <select
-                          value={hospitalForm.accountType}
-                          onChange={(e) => setHospitalForm(prev => ({ ...prev, accountType: e.target.value }))}
-                          className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                        >
-                          <option value="Current">Current Account</option>
-                          <option value="Savings">Savings Account</option>
-                        </select>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* UPI ID */}
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Hospital Official UPI ID *</label>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Hospital Name *</label>
                     <input
                       type="text"
-                      placeholder="e.g. apollohealth@ybl"
-                      value={hospitalForm.upiId}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, upiId: e.target.value }))}
-                      className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-mono"
+                      placeholder="e.g. City Care Hospital"
+                      value={hospitalForm.hospitalName}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, hospitalName: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
                       required
                     />
                   </div>
 
-                  <div className="flex gap-2 pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setHospStep(2)}
-                      className="w-1/3 bg-slate-800 text-slate-300 font-bold py-3.5 rounded-xl cursor-pointer"
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Hospital Type *</label>
+                    <select
+                      value={hospitalForm.hospitalType}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, hospitalType: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
                     >
-                      ← Back
-                    </button>
-
-                    <button
-                      type="submit"
-                      className="w-2/3 bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 cursor-pointer transition-all active:scale-[0.98]"
-                    >
-                      Submit Complete Hospital Registration 🚀
-                    </button>
+                      <option value="Private">Private Hospital</option>
+                      <option value="Government">Government Hospital</option>
+                      <option value="Corporate">Corporate Multi-Speciality</option>
+                      <option value="Clinic">Polyclinic / Specialty Clinic</option>
+                    </select>
                   </div>
                 </div>
-              )}
+
+                {/* Photo Upload */}
+                <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                  <label className="text-slate-700 font-semibold block text-xs">Hospital Building Photo / Logo (Optional)</label>
+                  <div className="flex items-center gap-3 w-full">
+                    {hospitalForm.logo && (
+                      <img src={hospitalForm.logo} className="w-12 h-12 rounded-xl object-cover border border-emerald-200 shadow-xs shrink-0" alt="Hospital Preview" />
+                    )}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file) {
+                          const reader = new FileReader();
+                          reader.onloadend = () => {
+                            setHospitalForm(prev => ({ ...prev, logo: reader.result, logoFileName: file.name }));
+                            showToast(`🏥 Hospital Photo Uploaded: ${file.name}`, 'success');
+                          };
+                          reader.readAsDataURL(file);
+                        }
+                      }}
+                      className="flex-1 w-full bg-white border border-slate-300 rounded-xl p-2 text-xs text-slate-700 file:bg-emerald-600 file:text-white file:border-0 file:rounded-lg file:px-3 file:py-1 file:mr-2 file:font-semibold cursor-pointer"
+                    />
+                  </div>
+                  {hospitalForm.logoFileName && (
+                    <span className="text-[11px] text-emerald-700 font-semibold block">
+                      ✓ Selected: {hospitalForm.logoFileName}
+                    </span>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-slate-700 font-semibold block">Hospital Phone Number *</label>
+                      {hospitalForm.phone.length === 10 && /^[6-9]\d{9}$/.test(hospitalForm.phone) ? (
+                        <span className="text-[10px] text-emerald-700 font-bold flex items-center gap-1">
+                          <CheckCircle2 className="w-3 h-3" /> Valid
+                        </span>
+                      ) : hospitalForm.phone.length > 0 && !/^[6-9]/.test(hospitalForm.phone) ? (
+                        <span className="text-[10px] text-rose-700 font-bold">Must start with 6–9</span>
+                      ) : null}
+                    </div>
+                    <div className="relative flex items-center">
+                      <div className="absolute left-3.5 text-slate-600 font-mono text-xs border-r border-slate-200 pr-2.5 pointer-events-none">
+                        +91
+                      </div>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        maxLength={10}
+                        placeholder="10-digit hospital phone"
+                        value={hospitalForm.phone}
+                        onChange={(e) => setHospitalForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
+                        className="w-full bg-white border border-slate-300 rounded-xl pl-16 pr-3 py-3 text-sm text-slate-900 font-mono outline-none focus:border-emerald-600"
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Official Hospital Email *</label>
+                    <input
+                      type="email"
+                      placeholder="e.g. contact@hospital.com"
+                      value={hospitalForm.email}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, email: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Established Year (Optional)</label>
+                    <input
+                      type="number"
+                      placeholder="e.g. 2015"
+                      value={hospitalForm.establishedYear}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, establishedYear: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Landline Number (Optional)</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. 040-23456789"
+                      value={hospitalForm.landline}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, landline: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* 2. Location & Address */}
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                  <MapPin className="w-4 h-4 text-emerald-600" /> Location & Address
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">City *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Hyderabad / Vijayawada"
+                      value={hospitalForm.city}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, city: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Area / Locality *</label>
+                    <input
+                      type="text"
+                      placeholder="e.g. Jubilee Hills / MG Road"
+                      value={hospitalForm.area}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, area: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="text-slate-700 font-semibold block mb-1.5">Full Street Address (Optional)</label>
+                  <input
+                    type="text"
+                    placeholder="Building, street, landmark..."
+                    value={hospitalForm.address}
+                    onChange={(e) => setHospitalForm(prev => ({ ...prev, address: e.target.value }))}
+                    className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-slate-700 font-semibold block mb-1.5">Google Maps Location Link (Optional)</label>
+                  <div className="flex flex-wrap gap-2 mb-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const searchQuery = hospitalForm.hospitalName || hospitalForm.city || 'Hospital near me';
+                        const mapsUrl = `https://www.google.com/maps/search/${encodeURIComponent(searchQuery)}`;
+                        window.open(mapsUrl, '_blank');
+                        setHospitalForm(prev => ({ ...prev, mapsUrl: prev.mapsUrl || mapsUrl }));
+                      }}
+                      className="flex-1 bg-cyan-50 hover:bg-cyan-100 text-cyan-800 border border-cyan-200 text-xs font-semibold py-2 px-3 rounded-xl cursor-pointer"
+                    >
+                      🗺️ Open Google Maps to Pick Pin
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if ('geolocation' in navigator) {
+                          navigator.geolocation.getCurrentPosition((position) => {
+                            const lat = position.coords.latitude;
+                            const lng = position.coords.longitude;
+                            const gpsLink = `https://www.google.com/maps?q=${lat},${lng}`;
+                            setHospitalForm(prev => ({ ...prev, mapsUrl: gpsLink }));
+                            showToast(`📍 Device GPS Captured! (${lat.toFixed(4)}, ${lng.toFixed(4)})`, 'success');
+                          });
+                        }
+                      }}
+                      className="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3 py-2 rounded-xl cursor-pointer"
+                    >
+                      🎯 Auto GPS Pin
+                    </button>
+                  </div>
+
+                  <input
+                    type="url"
+                    placeholder="https://www.google.com/maps?q=latitude,longitude"
+                    value={hospitalForm.mapsUrl}
+                    onChange={(e) => setHospitalForm(prev => ({ ...prev, mapsUrl: e.target.value }))}
+                    className="w-full bg-white border border-slate-300 rounded-xl p-3 text-slate-900 text-xs font-mono outline-none focus:border-emerald-600"
+                  />
+                </div>
+              </div>
+
+              {/* 3. Facilities & OP Settings */}
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                  <Settings className="w-4 h-4 text-emerald-600" /> Facilities & OP Settings
+                </h3>
+
+                <div>
+                  <label className="text-slate-700 font-semibold block mb-2">Hospital Facilities Available</label>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-[11px]">
+                    {[
+                      'Emergency 24/7', 'Pharmacy', 'Laboratory', 'Radiology / X-Ray',
+                      'CT Scan', 'MRI', 'ICU', 'Ambulance 24/7', 'Blood Bank', 'Operation Theatre'
+                    ].map((facility) => {
+                      const isChecked = hospitalForm.facilities.includes(facility);
+                      return (
+                        <label key={facility} className="flex items-center gap-2 cursor-pointer text-slate-700 font-medium">
+                          <input
+                            type="checkbox"
+                            checked={isChecked}
+                            onChange={(e) => {
+                              if (e.target.checked) {
+                                setHospitalForm(prev => ({ ...prev, facilities: [...prev.facilities, facility] }));
+                              } else {
+                                setHospitalForm(prev => ({ ...prev, facilities: prev.facilities.filter(f => f !== facility) }));
+                              }
+                            }}
+                            className="rounded accent-emerald-600"
+                          />
+                          <span>{facility}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Base OP Fee (₹) *</label>
+                    <input
+                      type="number"
+                      min="0"
+                      placeholder="500"
+                      value={hospitalForm.opFee}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, opFee: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">OP Slot Duration</label>
+                    <select
+                      value={hospitalForm.slotDurationMinutes}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, slotDurationMinutes: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                    >
+                      <option value="10">10 Minutes</option>
+                      <option value="15">15 Minutes</option>
+                      <option value="20">20 Minutes</option>
+                      <option value="30">30 Minutes</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Account Password */}
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 border-b border-slate-100 pb-2.5">
+                  <Lock className="w-4 h-4 text-emerald-600" /> Hospital Desk Password
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Password *</label>
+                    <input
+                      type="password"
+                      placeholder="Min 6 characters"
+                      minLength={6}
+                      value={hospitalForm.password}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, password: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+
+                  <div>
+                    <label className="text-slate-700 font-semibold block mb-1.5">Confirm Password *</label>
+                    <input
+                      type="password"
+                      placeholder="Re-enter password"
+                      minLength={6}
+                      value={hospitalForm.confirmPassword}
+                      onChange={(e) => setHospitalForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
+                      required
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Note: Bank Details Moved to Hospital Profile */}
+              <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-start gap-2.5 text-xs text-cyan-900">
+                <Info className="w-4 h-4 text-cyan-700 shrink-0 mt-0.5" />
+                <span>
+                  <strong>Bank & UPI Details:</strong> Registration time lo bank details avasaram ledhu — login ayyaka <strong>Hospital Profile & Settings</strong> lo add chesukovacchu.
+                </span>
+              </div>
+
+              <button
+                type="submit"
+                className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-emerald-600/20 cursor-pointer transition-all active:scale-[0.99]"
+              >
+                Submit Hospital Registration
+              </button>
             </form>
 
-            {/* Bottom Link */}
-            <div className="text-center pt-2 border-t border-slate-800">
+            <div className="text-center pt-2 border-t border-slate-200">
               <button
                 type="button"
                 onClick={onGoToLogin}
-                className="text-xs text-slate-400 hover:text-emerald-400 font-semibold transition-colors cursor-pointer"
+                className="text-xs text-slate-600 hover:text-emerald-700 font-semibold transition-colors cursor-pointer"
               >
-                Already have a hospital account? <span className="font-bold underline text-emerald-400">Login to Hospital Desk</span>
+                Already have a hospital account? <span className="font-bold underline text-emerald-700">Login to Hospital Desk</span>
               </button>
             </div>
 
           </div>
         </div>
       </div>
-
-      {/* Certificate Verification Modal */}
-      {showCertVerificationModal && certVerificationData && (
-        <CertificateVerificationModal
-          isOpen={showCertVerificationModal}
-          onClose={() => setShowCertVerificationModal(false)}
-          data={certVerificationData}
-          type="HOSPITAL"
-        />
-      )}
-
     </div>
   );
 }
