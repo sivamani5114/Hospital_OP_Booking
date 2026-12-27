@@ -470,16 +470,16 @@ export default function UserPortal() {
                 onChange={(e) => setSelectedCity(e.target.value)}
                 className="bg-white border border-white/20 rounded-xl px-4 py-3 text-xs text-slate-900 focus:outline-none cursor-pointer shadow-sm"
               >
-                <option value="">All Cities ({getCombinedCities(approvedHospitals).length} Cities)</option>
+                <option value="">All Cities ({getCombinedCities(approvedHospitals).length} {getCombinedCities(approvedHospitals).length === 1 ? 'City' : 'Cities'})</option>
                 {getCombinedCities(approvedHospitals).map(city => (
                   <option key={city} value={city}>{city}</option>
                 ))}
               </select>
               <button
                 onClick={() => setActiveTab('SEARCH')}
-                className="bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-md transition-colors cursor-pointer"
+                className="bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-200 font-bold py-3 rounded-xl text-xs flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
               >
-                <Search className="w-4 h-4" /> Search Doctor & Book OP
+                <Search className="w-4 h-4 text-sky-800" /> Search Doctor & Book OP
               </button>
             </div>
           </div>
