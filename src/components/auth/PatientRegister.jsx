@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { validateIndianMobile } from '../../utils/validation';
+import { validateIndianMobile, validateEmail, validatePassword } from '../../utils/validation';
 import { UserPlus, User, Phone, Mail, MapPin, Calendar, Lock, CheckCircle2, ShieldCheck, ArrowLeft, ArrowRight } from 'lucide-react';
 
 export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister }) {
@@ -11,38 +11,61 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
     phone: '',
     email: '',
     dateOfBirth: '',
-    gender: 'Male',
+    gender: '',
     address: '',
     password: '',
     confirmPassword: ''
   });
+  const [errors, setErrors] = useState({});
 
-
-
+  const clearFieldError = (field) => {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
+  };
 
   // Handle Patient Registration Submit
   const handlePatientSubmit = async (e) => {
     e.preventDefault();
+    const nextErrors = {};
 
+    if (!patientForm.fullName.trim() || patientForm.fullName.trim().length < 2) {
+      nextErrors.fullName = 'Enter your full name (at least 2 characters).';
+    }
+    const emailCheck = validateEmail(patientForm.email);
+    if (!emailCheck.valid) {
+      nextErrors.email = emailCheck.error;
+    }
     const phoneCheck = validateIndianMobile(patientForm.phone);
     if (!phoneCheck.valid) {
-      showToast('' + phoneCheck.error, 'error');
-      return;
+      nextErrors.phone = phoneCheck.error;
     }
-
+    if (!patientForm.dateOfBirth) {
+      nextErrors.dateOfBirth = 'Select your date of birth.';
+    }
+    if (!patientForm.gender) {
+      nextErrors.gender = 'Please select your gender.';
+    }
+    const pwCheck = validatePassword(patientForm.password);
+    if (!pwCheck.valid) {
+      nextErrors.password = pwCheck.error;
+    }
     if (patientForm.password !== patientForm.confirmPassword) {
-      showToast('Passwords do not match!', 'error');
+      nextErrors.confirmPassword = 'Passwords do not match.';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
-    if (patientForm.password.length < 6) {
-      showToast('Password must be at least 6 characters!', 'error');
-      return;
-    }
-
-    const result = await registerUser(patientForm);
+    const result = await registerUser({
+      ...patientForm,
+      email: emailCheck.value,
+      phone: phoneCheck.value,
+    });
     if (result.success) {
       setTimeout(() => onGoToLogin(), 1500);
+    } else if (result.error) {
+      showToast(result.error, 'error');
     }
   };
 
@@ -126,7 +149,7 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
               <p className="text-xs sm:text-sm text-slate-400 mt-1">Please fill your official profile details.</p>
             </div>
 
-            <form onSubmit={handlePatientSubmit} className="space-y-6 w-full">
+            <form onSubmit={handlePatientSubmit} noValidate className="space-y-6 w-full">
               
               {/* Row 1: Full Name & Email (100% Full Width 2-Col Grid) */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5 w-full">
@@ -136,22 +159,28 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                     type="text"
                     placeholder="e.g. Siva Kumar"
                     value={patientForm.fullName}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, fullName: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
-                    required
+                    onChange={(e) => {
+                      clearFieldError('fullName');
+                      setPatientForm(prev => ({ ...prev, fullName: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.fullName ? 'border-rose-500' : 'border-slate-800'}`}
                   />
+                  {errors.fullName && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.fullName}</p>}
                 </div>
 
                 <div className="w-full">
                   <label className="text-xs text-slate-300 font-semibold block mb-1.5">Email Address *</label>
                   <input
                     type="email"
-                    placeholder="e.g. siva@gmail.com"
+                    placeholder="e.g. name@example.com"
                     value={patientForm.email}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, email: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
-                    required
+                    onChange={(e) => {
+                      clearFieldError('email');
+                      setPatientForm(prev => ({ ...prev, email: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.email ? 'border-rose-500' : 'border-slate-800'}`}
                   />
+                  {errors.email && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.email}</p>}
                 </div>
               </div>
 
@@ -183,19 +212,19 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                       type="tel"
                       inputMode="numeric"
                       maxLength={10}
-                      placeholder="Enter 10-digit mobile number"
+                      placeholder="9876543210"
                       value={patientForm.phone}
                       onChange={(e) => {
+                        clearFieldError('phone');
                         setPatientForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }));
                       }}
                       className={`w-full bg-slate-900 border rounded-xl pl-20 pr-4 py-3.5 text-sm text-white font-mono tracking-wider outline-none shadow-sm ${
-                        'border-slate-800 focus:border-cyan-500'
+                        errors.phone ? 'border-rose-500' : 'border-slate-800 focus:border-cyan-500'
                       }`}
-                      required
                     />
                   </div>
-
                 </div>
+                {errors.phone && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.phone}</p>}
               </div>
 
 
@@ -208,22 +237,30 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                     max={new Date().toISOString().split('T')[0]}
                     min={new Date(new Date().setFullYear(new Date().getFullYear() - 120)).toISOString().split('T')[0]}
                     value={patientForm.dateOfBirth}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, dateOfBirth: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
-                    required
+                    onChange={(e) => {
+                      clearFieldError('dateOfBirth');
+                      setPatientForm(prev => ({ ...prev, dateOfBirth: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.dateOfBirth ? 'border-rose-500' : 'border-slate-800'}`}
                   />
+                  {errors.dateOfBirth && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.dateOfBirth}</p>}
                 </div>
                 <div className="w-full">
                   <label className="text-xs text-slate-300 font-semibold block mb-1.5">Gender *</label>
                   <select
                     value={patientForm.gender}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, gender: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
+                    onChange={(e) => {
+                      clearFieldError('gender');
+                      setPatientForm(prev => ({ ...prev, gender: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.gender ? 'border-rose-500' : 'border-slate-800'}`}
                   >
+                    <option value="">Select</option>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
                     <option value="Other">Other</option>
                   </select>
+                  {errors.gender && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.gender}</p>}
                 </div>
               </div>
 
@@ -245,23 +282,33 @@ export default function PatientRegister({ onGoToLogin, onGoToHospitalRegister })
                   <label className="text-xs text-slate-300 font-semibold block mb-1.5">Password *</label>
                   <input
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="At least 8 chars, letter + number"
                     value={patientForm.password}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, password: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
-                    required
+                    onChange={(e) => {
+                      clearFieldError('password');
+                      setPatientForm(prev => ({ ...prev, password: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.password ? 'border-rose-500' : 'border-slate-800'}`}
                   />
+                  {errors.password ? (
+                    <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.password}</p>
+                  ) : (
+                    <p className="text-[11px] text-slate-400 mt-1">Minimum 8 characters with at least one letter and one number.</p>
+                  )}
                 </div>
                 <div className="w-full">
                   <label className="text-xs text-slate-300 font-semibold block mb-1.5">Confirm Password *</label>
                   <input
                     type="password"
-                    placeholder="••••••••"
+                    placeholder="Re-enter password"
                     value={patientForm.confirmPassword}
-                    onChange={(e) => setPatientForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm"
-                    required
+                    onChange={(e) => {
+                      clearFieldError('confirmPassword');
+                      setPatientForm(prev => ({ ...prev, confirmPassword: e.target.value }));
+                    }}
+                    className={`w-full bg-slate-900 border rounded-xl p-3.5 text-sm text-white outline-none focus:border-cyan-500 shadow-sm ${errors.confirmPassword ? 'border-rose-500' : 'border-slate-800'}`}
                   />
+                  {errors.confirmPassword && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.confirmPassword}</p>}
                 </div>
               </div>
 

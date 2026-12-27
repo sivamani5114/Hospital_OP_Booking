@@ -347,7 +347,7 @@ button[class*="text-amber-"]:not([class*="bg-amber-500"]):not([class*="bg-amber-
 
 
 /* App-like touch/responsive tweaks */
-html { -webkit-tap-highlight-color: transparent; }
+html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 84px; }
 body { overscroll-behavior-y: auto; -webkit-overflow-scrolling: touch; }
 button, a, input, select, textarea { touch-action: manipulation; }
 @media (max-width: 767px) {

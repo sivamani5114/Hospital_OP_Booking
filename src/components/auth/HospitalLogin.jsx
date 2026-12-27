@@ -90,7 +90,7 @@ export default function HospitalLogin({ onGoBack, onBackToPortals, onGoToRegiste
 
         <div className="text-[11px] text-emerald-100/85 border-t border-white/15 pt-4 relative z-10 flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-200 shrink-0" />
-          <span>CEA Compliant · Encrypted Hospital Operations</span>
+          <span>CarePulse OP Hospital Desk</span>
         </div>
       </div>
 

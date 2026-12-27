@@ -1,14 +1,12 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
 import { useDb } from '../context/DbContext';
-import { useLanguage } from '../context/LanguageContext';
 import NotificationBell from './common/NotificationBell';
-import { Stethoscope, Globe, ShieldCheck } from 'lucide-react';
+import { Stethoscope, ShieldCheck } from 'lucide-react';
 
 export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) {
   const { currentUser } = useAuth();
   const { lastLiveSync } = useDb();
-  const { language, toggleLanguage } = useLanguage();
 
   const accent =
     appPortalMode === 'HOSPITAL'
@@ -48,7 +46,7 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
                   ? 'Hospital OP Queue & Doctor Management'
                   : appPortalMode === 'ADMIN'
                   ? 'Super Admin Command & Verification Center'
-                  : 'Enterprise Hospital OP Booking Platform'}
+                  : 'Online Hospital OP Booking Platform'}
               </p>
             </div>
           </button>
@@ -67,16 +65,6 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
                 <span className="sm:hidden">Admin</span>
               </button>
             )}
-
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              title={language === 'EN' ? 'Switch to Telugu' : 'Switch to English'}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-200 hover:bg-white hover:border-slate-300 text-slate-700 text-xs font-semibold transition-all cursor-pointer"
-            >
-              <Globe className="w-3.5 h-3.5 text-cyan-700" />
-              {language === 'EN' ? 'తె' : 'EN'}
-            </button>
           </div>
         </div>
       </header>
@@ -123,7 +111,7 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
           <NotificationBell />
 
-          <div className="hidden lg:flex flex-col text-right pr-2 border-r border-slate-200">
+          <div className="hidden lg:flex flex-col text-right pr-2">
             <span className="text-xs font-bold text-slate-900 leading-tight">{currentUser.fullName}</span>
             {userSubtitle && (
               <span className="text-[10px] text-slate-500 font-medium leading-tight mt-0.5 truncate max-w-[200px]">
@@ -131,17 +119,6 @@ export default function Navbar({ authView, onNavigate, appPortalMode = 'ALL' }) 
               </span>
             )}
           </div>
-
-          <button
-            type="button"
-            onClick={toggleLanguage}
-            title={language === 'EN' ? 'Switch to Telugu' : 'Switch to English'}
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 border border-slate-200 hover:bg-white hover:border-indigo-300 text-slate-700 hover:text-indigo-700 text-xs font-semibold transition-all cursor-pointer"
-          >
-            <Globe className="w-3.5 h-3.5 text-indigo-600" />
-            <span className="hidden sm:inline">{language === 'EN' ? 'తె Telugu' : 'EN English'}</span>
-            <span className="sm:hidden">{language === 'EN' ? 'తె' : 'EN'}</span>
-          </button>
         </div>
       </div>
     </header>

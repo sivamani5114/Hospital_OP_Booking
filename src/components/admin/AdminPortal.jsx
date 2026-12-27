@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { downloadCsv, printPdfReport } from '../../utils/exportUtils';
 import { getWaOtpLogs, ADMIN_PHONE_NUMBER } from '../../utils/whatsappService';
 import { autoVerifyHospitalCertificate, autoVerifyDoctorLicense } from '../../utils/certVerificationEngine';
+import { validatePassword } from '../../utils/validation';
 import { getSecurityLogs, clearSecurityLogs } from '../../utils/securityEngine';
 import CertificateVerificationModal from '../common/CertificateVerificationModal';
 import { 
@@ -62,9 +63,21 @@ export default function AdminPortal() {
   const [editingDoctor, setEditingDoctor] = useState(null);
   const [editingBooking, setEditingBooking] = useState(null);
 
+  // Generate a unique temporary password (8+ chars, letter + number) per user
+  const generateTempPassword = () => {
+    const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const all = letters + digits;
+    const buf = new Uint32Array(12);
+    crypto.getRandomValues(buf);
+    const chars = [letters[buf[0] % letters.length], digits[buf[1] % digits.length]];
+    for (let i = 2; i < 12; i++) chars.push(all[buf[i] % all.length]);
+    return chars.join('');
+  };
+
   // User Form State
   const [userForm, setUserForm] = useState({
-    fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: '', role: 'USER'
+    fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: '', address: '', password: '', role: 'USER'
   });
   const [securityLogsTick, setSecurityLogsTick] = useState(0);
 
@@ -113,9 +126,14 @@ export default function AdminPortal() {
 
   const handleCreateUserSubmit = (e) => {
     e.preventDefault();
+    const pwCheck = validatePassword(userForm.password);
+    if (!pwCheck.valid) {
+      alert(pwCheck.error);
+      return;
+    }
     addUser(userForm);
     setShowAddUserModal(false);
-    setUserForm({ fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: '', role: 'USER' });
+    setUserForm({ fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: '', address: '', password: '', role: 'USER' });
     alert('User created by Admin!');
   };
 
@@ -772,18 +790,18 @@ export default function AdminPortal() {
                         <td className="p-3.5 text-right space-x-1.5 min-w-[310px]">
                           <button
                             onClick={async () => {
-                              const res = h.verificationData || await autoVerifyHospitalCertificate({
+                              const res = await autoVerifyHospitalCertificate({
                                 hospitalName: h.hospitalName,
-                                regNo: h.regCertificateNo || h.regNo || 'REG-TS-88492',
+                                regNo: h.regCertificateNo || h.regNo || '',
                                 docType: 'HOSPITAL_REGISTRATION',
-                                fileName: 'Hospital_Registration_Certificate.pdf'
+                                approved: h.status === 'APPROVED',
                               });
                               setCertModalConfig({ isOpen: true, data: res, type: 'HOSPITAL' });
                             }}
                             className="px-2.5 py-1 bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/20 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer shadow"
-                            title="Inspect Govt Verified Certificate"
+                            title="View Verification Status"
                           >
-                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> Cert
+                            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" /> {h.status === 'APPROVED' ? 'Verified' : 'Pending'}
                           </button>
                           <button
                             onClick={() => setSelectedHospitalDetails(h)}
@@ -1278,7 +1296,7 @@ export default function AdminPortal() {
               <div className="space-y-3">
                 <textarea
                   rows={3}
-                  placeholder="Enter broadcast message (e.g. Free Multi-Speciality Health Camp on Sunday at Apollo Hospital! Free consultation for all patients.)"
+                  placeholder="Enter broadcast message (e.g. Scheduled maintenance on Sunday 10 AM - 11 AM.)"
                   value={announcementText}
                   onChange={(e) => setAnnouncementText(e.target.value)}
                   className="w-full bg-slate-950 border border-slate-800 focus:border-amber-500/50 rounded-2xl p-3.5 text-xs text-white outline-none"
@@ -1499,14 +1517,14 @@ export default function AdminPortal() {
               </div>
             </div>
 
-            {/* 4. Enterprise Cyber Security Shield & Live Tamper-Proof Audit Center */}
+            {/* 4. Security Audit & Rate-Limit Log */}
             <div className="glass-panel p-6 rounded-3xl border-2 border-emerald-500/40 shadow-2xl space-y-4 lg:col-span-2">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-emerald-400 font-bold text-sm">
                   <ShieldCheck className="w-6 h-6 text-emerald-400" /> 
-                  <span>4. Enterprise Cyber Security Shield & Live Tamper-Proof Audit Hub</span>
+                  <span>4. Security Audit & Rate-Limit Log</span>
                   <span className="bg-emerald-100 text-emerald-800 text-[10px] px-2.5 py-0.5 rounded-full border border-emerald-300 font-mono font-bold">
-                    ACTIVE · SHIELD v2.4
+                    ACTIVE
                   </span>
                 </div>
 
@@ -1640,15 +1658,27 @@ export default function AdminPortal() {
                 className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
                 required
               />
-              <input
-                type="password"
-                placeholder="Temporary Password (min 8 characters)"
-                minLength={8}
-                value={userForm.password}
-                onChange={(e) => setUserForm(prev => ({ ...prev, password: e.target.value }))}
-                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
-                required
-              />
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    placeholder="Temp password (min 8 chars, letter + number)"
+                    minLength={8}
+                    value={userForm.password}
+                    onChange={(e) => setUserForm(prev => ({ ...prev, password: e.target.value }))}
+                    className="flex-1 bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-mono text-xs"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setUserForm(prev => ({ ...prev, password: generateTempPassword() }))}
+                    className="px-3 py-2.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 rounded-xl text-[11px] font-bold cursor-pointer whitespace-nowrap"
+                  >
+                    Generate Unique
+                  </button>
+                </div>
+                <p className="text-[11px] text-slate-400">Each account gets its own unique temporary password (8+ chars, letter + number).</p>
+              </div>
               <button
                 type="submit"
                 className="w-full bg-indigo-600 text-white font-bold py-3 rounded-xl"
@@ -2192,47 +2222,15 @@ export default function AdminPortal() {
                 )}
               </div>
 
-              {/* 4. Business Bank Details & UPI Payment QR Verification */}
-              <div className="bg-slate-900/80 p-3.5 rounded-2xl border border-amber-500/30 space-y-3">
+              {/* 4. Settlement Onboarding Status */}
+              <div className="bg-slate-900/80 p-3.5 rounded-2xl border border-amber-500/30 space-y-2">
                 <h4 className="font-bold text-amber-300 text-xs flex items-center justify-between">
-                  <span>4. Business Bank Account & UPI Details (Encrypted)</span>
-                  <span className="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px] border border-amber-500/40">ADMIN AUDIT</span>
+                  <span>4. Settlement Bank Details</span>
+                  <span className="bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded text-[10px] border border-amber-500/40">PENDING BACKEND</span>
                 </h4>
-                
-                <div className="grid grid-cols-2 gap-2 text-slate-300">
-                  <p><strong>Account Holder:</strong> {selectedHospitalDetails.accountHolderName || selectedHospitalDetails.hospitalName}</p>
-                  <p><strong>Bank Name:</strong> {selectedHospitalDetails.bankName || 'HDFC Bank'}</p>
-                  <p><strong>Bank Account No:</strong> <span className="font-mono text-cyan-300">{selectedHospitalDetails.bankAccountNo || '99881100223344'}</span></p>
-                  <p><strong>IFSC Code:</strong> <span className="font-mono text-cyan-300">{selectedHospitalDetails.ifscCode || 'HDFC0000123'}</span> ({selectedHospitalDetails.accountType || 'Current'})</p>
-                  <p className="col-span-2"><strong>Hospital UPI ID:</strong> <span className="font-mono text-emerald-300 font-bold">{selectedHospitalDetails.upiId || 'carepulse@ybl'}</span></p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center">
-                    <span className="text-slate-400 block font-bold text-[10px] mb-1">HOSPITAL UPI QR CODE</span>
-                    {selectedHospitalDetails.upiQrCode ? (
-                      <img src={selectedHospitalDetails.upiQrCode} className="w-20 h-20 mx-auto object-contain rounded-lg border border-slate-700 shadow" alt="Hospital QR Code" />
-                    ) : (
-                      <span className="text-cyan-400 font-bold text-[11px]">✓ Official QR Configured</span>
-                    )}
-                  </div>
-
-                  <div className="bg-slate-950 p-3 rounded-xl border border-slate-800 text-center flex flex-col items-center justify-center">
-                    <span className="text-slate-400 block font-bold text-[10px] mb-1">CANCELLED CHEQUE / BANK PROOF</span>
-                    {selectedHospitalDetails.bankProof ? (
-                      <a
-                        href={selectedHospitalDetails.bankProof}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg font-bold text-[11px] inline-block shadow"
-                      >
-                        View Bank Proof
-                      </a>
-                    ) : (
-                      <span className="text-emerald-400 font-bold text-[11px]">✓ Verified Bank Statement</span>
-                    )}
-                  </div>
-                </div>
+                <p className="text-[11px] text-slate-300">
+                  Bank accounts, IFSC codes, and UPI settlement IDs are not stored in browser state. Collect them only after connecting a secure backend payment gateway.
+                </p>
               </div>
               {/* 3. Legal Documents (9 Licenses) & Owner Verification (3 Docs) */}
               <div className="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800 space-y-3">
@@ -2273,7 +2271,7 @@ export default function AdminPortal() {
                   {[
                     { title: '1. Hospital Reg Cert', key: 'regCertificate', numKey: 'regCertificateNo' },
                     { title: '2. Clinical Establishment', key: 'clinicalEstablishmentCert', numKey: 'clinicalEstablishmentCertNo' },
-                    { title: '3. NABH Certificate', key: 'nabhCertificate', numKey: 'nabhCertificateNo' },
+                    { title: '3. Accreditation Certificate (Optional)', key: 'nabhCertificate', numKey: 'nabhCertificateNo' },
                     { title: '4. Hospital PAN Card', key: 'hospitalPan', numKey: 'hospitalPanNo' },
                     { title: '5. GST Certificate', key: 'gstCertificate', numKey: 'gstCertificateNo' },
                     { title: '6. Pharmacy Drug License', key: 'drugLicense', numKey: 'drugLicenseNo' },
@@ -2479,7 +2477,7 @@ export default function AdminPortal() {
                       {[
                         { title: '1. Hospital Reg Cert', key: 'regCertificate', docKey: 'hospRegDoc', numKey: 'regCertificateNo', docNumKey: 'hospRegDocNo' },
                         { title: '2. Clinical Establishment', key: 'clinicalEstablishmentCert', docKey: 'clinicalCertDoc', numKey: 'clinicalEstablishmentCertNo', docNumKey: 'clinicalCertDocNo' },
-                        { title: '3. NABH Certificate', key: 'nabhCertificate', docKey: 'nabhCertDoc', numKey: 'nabhCertificateNo', docNumKey: 'nabhCertDocNo' },
+                        { title: '3. Accreditation Certificate (Optional)', key: 'nabhCertificate', docKey: 'nabhCertDoc', numKey: 'nabhCertificateNo', docNumKey: 'nabhCertDocNo' },
                         { title: '4. Hospital PAN Card', key: 'hospitalPan', docKey: 'hospPanDoc', numKey: 'hospitalPanNo', docNumKey: 'hospPanDocNo' },
                         { title: '5. GST Certificate', key: 'gstCertificate', docKey: 'gstCertDoc', numKey: 'gstCertificateNo', docNumKey: 'gstCertDocNo' },
                         { title: '6. Pharmacy Drug License', key: 'drugLicense', docKey: 'drugLicenseDoc', numKey: 'drugLicenseNo', docNumKey: 'drugLicenseDocNo' },
@@ -2799,17 +2797,6 @@ export default function AdminPortal() {
                     <option value="2_WEEKS">2 Weeks</option>
                   </select>
                 </div>
-              </div>
-
-              <div>
-                <label className="text-slate-400 font-semibold block mb-1">Hospital UPI ID (For patient QR payments)</label>
-                <input
-                  type="text"
-                  value={editingHospital.upiId || ''}
-                  onChange={(e) => setEditingHospital(prev => ({ ...prev, upiId: e.target.value }))}
-                  placeholder="e.g. apollo@ybl"
-                  className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white font-mono"
-                />
               </div>
 
               <div className="flex gap-2 pt-2">

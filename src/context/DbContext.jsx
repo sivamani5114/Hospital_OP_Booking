@@ -1,7 +1,14 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { initialUsers, initialHospitals, initialDoctors, initialBookings, LEGACY_SAMPLE_IDS } from '../data/database';
 import { DEMO_MODE, validateBookingSlot } from '../utils/validation';
-import { syncAppointmentToBackend } from '../services/backendAppointments';
+import {
+  syncAppointmentToBackend,
+  listBackendHospitals,
+  listBackendDoctors,
+  listMyBackendAppointments,
+  mapBackendAppointmentToLocal,
+} from '../services/backendAppointments';
+import { isBackendConfigured } from '../lib/supabaseClient';
 
 const DbContext = createContext();
 
@@ -79,6 +86,40 @@ export function DbProvider({ children }) {
   const [prescriptions, setPrescriptions] = useState(() => safeReadArray('op_db_prescriptions', []));
 
   const [lastLiveSync, setLastLiveSync] = useState(Date.now());
+
+  // Hydrate approved hospitals, active doctors, and user appointments from Supabase when configured.
+  useEffect(() => {
+    if (!isBackendConfigured) return;
+    let cancelled = false;
+    (async () => {
+      const [hRes, dRes, aRes] = await Promise.all([
+        listBackendHospitals(),
+        listBackendDoctors(),
+        listMyBackendAppointments(),
+      ]);
+      if (cancelled) return;
+      if (hRes.success && hRes.hospitals.length > 0) {
+        setHospitals((prev) => {
+          const ids = new Set(hRes.hospitals.map((h) => h._id));
+          return [...hRes.hospitals, ...prev.filter((p) => !ids.has(p._id))];
+        });
+      }
+      if (dRes.success && dRes.doctors.length > 0) {
+        setDoctors((prev) => {
+          const ids = new Set(dRes.doctors.map((d) => d._id));
+          return [...dRes.doctors, ...prev.filter((p) => !ids.has(p._id))];
+        });
+      }
+      if (aRes.success && aRes.appointments.length > 0) {
+        const mapped = aRes.appointments.map(mapBackendAppointmentToLocal);
+        setBookings((prev) => {
+          const ids = new Set(mapped.map((b) => b.bookingId));
+          return [...mapped, ...prev.filter((p) => !ids.has(p.bookingId))];
+        });
+      }
+    })().catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   // ═══ REAL-TIME CROSS-TAB & MULTI-DEVICE BROADCAST CHANNEL ENGINE ═══
   useEffect(() => {

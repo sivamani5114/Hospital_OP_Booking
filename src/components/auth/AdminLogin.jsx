@@ -71,8 +71,8 @@ export default function AdminLogin({ onGoBack, onBackToPortals }) {
 
         <div className="space-y-3 my-8 relative z-10">
           {[
-            { Icon: Building2, title: 'Hospital Approvals', desc: 'Review CEA & NABH registration documents' },
-            { Icon: Stethoscope, title: 'Doctor License Checks', desc: 'Validate NMC & state medical council IDs' },
+            { Icon: Building2, title: 'Hospital Approvals', desc: 'Manually review submitted hospital registration documents' },
+            { Icon: Stethoscope, title: 'Doctor License Checks', desc: 'Review submitted medical registration numbers' },
             { Icon: ShieldAlert, title: 'Security Audit Hub', desc: 'Real-time threat logs & rate-limit defense' },
             { Icon: BarChart3, title: 'Platform Analytics', desc: 'System-wide bookings, users & exports' },
           ].map(({ Icon, title, desc }, i) => (
@@ -152,7 +152,7 @@ export default function AdminLogin({ onGoBack, onBackToPortals }) {
                   type="tel"
                   inputMode="numeric"
                   maxLength={10}
-                  placeholder="9948985114"
+                  placeholder="9876543210"
                   value={phone}
                   onChange={(e) => {
                     setFormError('');

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../context/AuthContext';
 import { useDb } from '../../context/DbContext';
-import { validateIndianMobile } from '../../utils/validation';
+import { validateIndianMobile, validateEmail, validatePassword } from '../../utils/validation';
 import { ALL_INDIAN_CITIES } from '../../utils/citiesData';
 import {
   Building2, ArrowLeft, CheckCircle2, ShieldCheck,
@@ -25,31 +25,55 @@ export default function HospitalRegister({ onGoToLogin }) {
     area: '',
     address: '',
     mapsUrl: '',
-    facilities: ['Emergency 24/7', 'Pharmacy', 'Laboratory'],
+    facilities: [],
     slotDurationMinutes: '15',
     opFee: '500',
     password: '',
     confirmPassword: ''
   });
+  const [errors, setErrors] = useState({});
+
+  const clearFieldError = (field) => {
+    setErrors((prev) => (prev[field] ? { ...prev, [field]: '' } : prev));
+  };
 
   const handleHospitalSubmit = (e) => {
     e.preventDefault();
+    const nextErrors = {};
 
+    if (!hospitalForm.hospitalName.trim() || hospitalForm.hospitalName.trim().length < 2) {
+      nextErrors.hospitalName = 'Enter the hospital name.';
+    }
     const phoneCheck = validateIndianMobile(hospitalForm.phone);
     if (!phoneCheck.valid) {
-      showToast('' + phoneCheck.error, 'error');
-      return;
+      nextErrors.phone = phoneCheck.error;
+    } else if ((users || []).some(u => u.phone === phoneCheck.value) || (hospitals || []).some(h => h.phone === phoneCheck.value)) {
+      nextErrors.phone = 'This phone number is already registered. Please login.';
     }
-    if ((users || []).some(u => u.phone === phoneCheck.value) || (hospitals || []).some(h => h.phone === phoneCheck.value)) {
-      showToast('This phone number is already registered! Please login.', 'error');
-      return;
+    const emailCheck = validateEmail(hospitalForm.email);
+    if (!emailCheck.valid) {
+      nextErrors.email = emailCheck.error;
     }
-    if (!hospitalForm.password || hospitalForm.password.length < 6) {
-      showToast('Password must be at least 6 characters.', 'error');
-      return;
+    if (!hospitalForm.city.trim()) {
+      nextErrors.city = 'Enter or select a city.';
+    }
+    if (!hospitalForm.area.trim()) {
+      nextErrors.area = 'Enter the area or locality.';
+    }
+    const feeNum = Number(hospitalForm.opFee);
+    if (hospitalForm.opFee === '' || Number.isNaN(feeNum) || feeNum < 0) {
+      nextErrors.opFee = 'Enter a valid non-negative OP fee.';
+    }
+    const pwCheck = validatePassword(hospitalForm.password);
+    if (!pwCheck.valid) {
+      nextErrors.password = pwCheck.error;
     }
     if (hospitalForm.password !== hospitalForm.confirmPassword) {
-      showToast('Passwords do not match!', 'error');
+      nextErrors.confirmPassword = 'Passwords do not match.';
+    }
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
@@ -59,7 +83,7 @@ export default function HospitalRegister({ onGoToLogin }) {
       establishedYear: hospitalForm.establishedYear,
       logo: hospitalForm.logo,
       phone: phoneCheck.value,
-      email: hospitalForm.email.trim(),
+      email: emailCheck.value,
       landline: hospitalForm.landline.trim(),
       city: hospitalForm.city.trim(),
       area: hospitalForm.area.trim(),
@@ -68,18 +92,12 @@ export default function HospitalRegister({ onGoToLogin }) {
       facilities: hospitalForm.facilities,
       slotDurationMinutes: Number(hospitalForm.slotDurationMinutes) || 15,
       hospitalTimings: '09:00 AM - 08:00 PM',
-      opFee: Number(hospitalForm.opFee) || 500,
+      opFee: feeNum,
       emergencyAvailable: hospitalForm.facilities.includes('Emergency 24/7'),
-      departments: ['General Medicine', 'Pediatrics', 'Cardiology'],
-      accountHolderName: '',
-      bankName: '',
-      bankAccountNo: '',
-      ifscCode: '',
-      accountType: 'Current',
-      upiId: ''
+      departments: ['General Medicine', 'Pediatrics', 'Cardiology']
     }, hospitalForm.password);
 
-    showToast('Hospital registered! Add bank details in Hospital Profile after approval.', 'success');
+    showToast('Hospital submitted! Status is Pending Verification until admin reviews.', 'success');
     if (onGoToLogin) {
       setTimeout(() => onGoToLogin(), 1500);
     }
@@ -161,7 +179,7 @@ export default function HospitalRegister({ onGoToLogin }) {
               </p>
             </div>
 
-            <form onSubmit={handleHospitalSubmit} className="space-y-5 text-xs w-full">
+            <form onSubmit={handleHospitalSubmit} noValidate className="space-y-5 text-xs w-full">
 
               {/* 1. Basic & Contact Details */}
               <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
@@ -176,10 +194,13 @@ export default function HospitalRegister({ onGoToLogin }) {
                       type="text"
                       placeholder="e.g. City Care Hospital"
                       value={hospitalForm.hospitalName}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, hospitalName: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('hospitalName');
+                        setHospitalForm(prev => ({ ...prev, hospitalName: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.hospitalName ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.hospitalName && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.hospitalName}</p>}
                   </div>
 
                   <div>
@@ -248,13 +269,16 @@ export default function HospitalRegister({ onGoToLogin }) {
                         type="tel"
                         inputMode="numeric"
                         maxLength={10}
-                        placeholder="10-digit hospital phone"
+                        placeholder="9876543210"
                         value={hospitalForm.phone}
-                        onChange={(e) => setHospitalForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }))}
-                        className="w-full bg-white border border-slate-300 rounded-xl pl-16 pr-3 py-3 text-sm text-slate-900 font-mono outline-none focus:border-emerald-600"
-                        required
+                        onChange={(e) => {
+                          clearFieldError('phone');
+                          setHospitalForm(prev => ({ ...prev, phone: e.target.value.replace(/\D/g, '').slice(0, 10) }));
+                        }}
+                        className={`w-full bg-white border rounded-xl pl-16 pr-3 py-3 text-sm text-slate-900 font-mono outline-none focus:border-emerald-600 ${errors.phone ? 'border-rose-500' : 'border-slate-300'}`}
                       />
                     </div>
+                    {errors.phone && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.phone}</p>}
                   </div>
 
                   <div>
@@ -263,10 +287,13 @@ export default function HospitalRegister({ onGoToLogin }) {
                       type="email"
                       placeholder="e.g. contact@hospital.com"
                       value={hospitalForm.email}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, email: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('email');
+                        setHospitalForm(prev => ({ ...prev, email: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.email ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.email && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.email}</p>}
                   </div>
                 </div>
 
@@ -309,15 +336,18 @@ export default function HospitalRegister({ onGoToLogin }) {
                       list="ap-india-cities"
                       placeholder="e.g. Vijayawada / Guntur / Tirupati"
                       value={hospitalForm.city}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, city: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('city');
+                        setHospitalForm(prev => ({ ...prev, city: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.city ? 'border-rose-500' : 'border-slate-300'}`}
                     />
                     <datalist id="ap-india-cities">
                       {ALL_INDIAN_CITIES.map((city) => (
                         <option key={city} value={city} />
                       ))}
                     </datalist>
+                    {errors.city && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.city}</p>}
                   </div>
 
                   <div>
@@ -326,10 +356,13 @@ export default function HospitalRegister({ onGoToLogin }) {
                       type="text"
                       placeholder="e.g. Jubilee Hills / MG Road"
                       value={hospitalForm.area}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, area: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('area');
+                        setHospitalForm(prev => ({ ...prev, area: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.area ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.area && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.area}</p>}
                   </div>
                 </div>
 
@@ -432,10 +465,13 @@ export default function HospitalRegister({ onGoToLogin }) {
                       min="0"
                       placeholder="500"
                       value={hospitalForm.opFee}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, opFee: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('opFee');
+                        setHospitalForm(prev => ({ ...prev, opFee: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.opFee ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.opFee && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.opFee}</p>}
                   </div>
 
                   <div>
@@ -465,13 +501,19 @@ export default function HospitalRegister({ onGoToLogin }) {
                     <label className="text-slate-700 font-semibold block mb-1.5">Password *</label>
                     <input
                       type="password"
-                      placeholder="Min 6 characters"
-                      minLength={6}
+                      placeholder="Min 8 chars, letter + number"
                       value={hospitalForm.password}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, password: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('password');
+                        setHospitalForm(prev => ({ ...prev, password: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.password ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.password ? (
+                      <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.password}</p>
+                    ) : (
+                      <p className="text-[11px] text-slate-500 mt-1">Minimum 8 characters with at least one letter and one number.</p>
+                    )}
                   </div>
 
                   <div>
@@ -479,21 +521,23 @@ export default function HospitalRegister({ onGoToLogin }) {
                     <input
                       type="password"
                       placeholder="Re-enter password"
-                      minLength={6}
                       value={hospitalForm.confirmPassword}
-                      onChange={(e) => setHospitalForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
-                      className="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600"
-                      required
+                      onChange={(e) => {
+                        clearFieldError('confirmPassword');
+                        setHospitalForm(prev => ({ ...prev, confirmPassword: e.target.value }));
+                      }}
+                      className={`w-full bg-white border rounded-xl p-3 text-sm text-slate-900 outline-none focus:border-emerald-600 ${errors.confirmPassword ? 'border-rose-500' : 'border-slate-300'}`}
                     />
+                    {errors.confirmPassword && <p className="text-[11px] text-rose-600 font-medium mt-1">{errors.confirmPassword}</p>}
                   </div>
                 </div>
               </div>
 
-              {/* Note: Bank Details Moved to Hospital Profile */}
+              {/* Note: Bank Details Collected Later via Secure Gateway Onboarding */}
               <div className="bg-cyan-50 border border-cyan-200 rounded-2xl p-4 flex items-start gap-2.5 text-xs text-cyan-900">
                 <Info className="w-4 h-4 text-cyan-700 shrink-0 mt-0.5" />
                 <span>
-                  <strong>Bank & UPI Details:</strong> Registration time lo bank details avasaram ledhu — login ayyaka <strong>Hospital Profile & Settings</strong> lo add chesukovacchu.
+                  <strong>Settlement Bank Details:</strong> We do not collect bank account or IFSC numbers in this frontend form. Settlement details will be onboarded securely once live backend payments (Razorpay) are enabled.
                 </span>
               </div>
 

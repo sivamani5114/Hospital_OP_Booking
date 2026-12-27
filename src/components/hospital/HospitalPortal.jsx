@@ -255,17 +255,17 @@ export default function HospitalPortal() {
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <button
                 onClick={async () => {
-                  const res = hospital.verificationData || await autoVerifyHospitalCertificate({
+                  const res = await autoVerifyHospitalCertificate({
                     hospitalName: hospital.hospitalName,
-                    regNo: hospital.regCertificateNo || hospital.regNo || 'REG-TS-88492',
+                    regNo: hospital.regCertificateNo || hospital.regNo || '',
                     docType: 'HOSPITAL_REGISTRATION',
-                    fileName: 'Hospital_Registration_Certificate.pdf'
+                    approved: hospital.status === 'APPROVED',
                   });
                   setCertModalConfig({ isOpen: true, data: res, type: 'HOSPITAL' });
                 }}
                 className="px-3.5 py-2 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl text-xs font-semibold flex items-center gap-1.5 cursor-pointer backdrop-blur-sm transition-colors"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-200" /> Verified Certificate
+                <ShieldCheck className="w-4 h-4 text-emerald-200" /> {hospital.status === 'APPROVED' ? 'Verified by Admin' : 'Pending Verification'}
               </button>
               <span className={`px-3 py-2 rounded-xl text-xs font-bold border ${
                 hospital.status === 'APPROVED'
@@ -495,66 +495,14 @@ export default function HospitalPortal() {
                 </div>
               </div>
 
-              {/* 4. Business Bank Account & Dynamic UPI Settlement */}
-              <div className="glass-panel p-5 rounded-3xl border border-cyan-500/30 space-y-3 shadow-lg">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
-                  <h4 className="font-bold text-cyan-300 text-sm flex items-center gap-2">
-                    <Building2 className="w-4 h-4 text-cyan-400" /> 4. Verified Settlement Bank & UPI QR Code
-                  </h4>
-                  <span className="bg-cyan-500/20 text-cyan-300 text-[10px] font-bold px-2.5 py-0.5 rounded-full border border-cyan-500/40">
-                    DIRECT SETTLEMENT
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-1">
-                  <div className="md:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                    <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">Account Holder Name</span>
-                      <strong className="text-white text-xs block">{hospital.accountHolderName || 'Not added yet'}</strong>
-                    </div>
-
-                    <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">Bank Name</span>
-                      <span className="text-slate-200 text-xs block">{hospital.bankName || 'Not added yet'}</span>
-                    </div>
-
-                    <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">Bank Account No</span>
-                      <span className="font-mono text-cyan-300 font-bold text-xs block">
-                        {hospital.bankAccountNo ? `•••• •••• ${hospital.bankAccountNo.slice(-4)}` : 'Not added yet'}
-                      </span>
-                    </div>
-
-                    <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">IFSC Code ({hospital.accountType || 'Current'})</span>
-                      <span className="font-mono text-white text-xs block uppercase">{hospital.ifscCode || 'Not added yet'}</span>
-                    </div>
-
-                    <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 space-y-1 sm:col-span-2">
-                      <span className="text-slate-400 text-[10px] uppercase font-semibold block">Hospital Official UPI ID / VPA</span>
-                      <span className="font-mono text-emerald-400 font-bold text-sm block">{hospital.upiId || 'Not added yet — click Edit Profile to add'}</span>
-                    </div>
-                  </div>
-
-                  {/* QR Preview */}
-                  <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 flex flex-col items-center justify-center text-center space-y-2">
-                    <div className="bg-white p-2 rounded-xl shadow">
-                      {hospital.upiQrCode ? (
-                        <img
-                          src={hospital.upiQrCode}
-                          className="w-24 h-24 object-contain rounded-lg"
-                          alt="UPI QR Code"
-                        />
-                      ) : (
-                        <TicketQR
-                          value={`upi://pay?pa=${hospital.upiId || ''}&pn=${hospital.hospitalName || 'Hospital'}&cu=INR`}
-                          size={96}
-                        />
-                      )}
-                    </div>
-                    <span className="text-[10px] text-slate-400">Official UPI Standee QR</span>
-                  </div>
-                </div>
+              {/* 4. Settlement Bank Onboarding Notice */}
+              <div className="glass-panel p-5 rounded-3xl border border-cyan-500/30 space-y-2 shadow-lg">
+                <h4 className="font-bold text-cyan-300 text-sm flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-cyan-400" /> 4. Settlement Bank Details
+                </h4>
+                <p className="text-xs text-slate-300">
+                  Bank account numbers, IFSC codes, and UPI settlement details are not stored in the browser. They will be collected securely once live backend payment onboarding (Razorpay) is enabled.
+                </p>
               </div>
 
               {/* 5. Legal Docs & Active Facilities */}
@@ -697,80 +645,14 @@ export default function HospitalPortal() {
                 </div>
               </div>
 
-              {/* 4. Settlement Bank Details Form */}
-              <div className="glass-panel p-5 rounded-3xl border border-cyan-500/40 space-y-3 shadow-lg">
+              {/* 4. Settlement Bank Details Notice */}
+              <div className="glass-panel p-5 rounded-3xl border border-cyan-500/40 space-y-2 shadow-lg">
                 <h4 className="font-bold text-cyan-300 text-sm flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-cyan-400" /> 4. Business Bank Account & UPI Settlement Settings
+                  <Building2 className="w-4 h-4 text-cyan-400" /> 4. Settlement Bank Details
                 </h4>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Account Holder Name *</label>
-                    <input
-                      type="text"
-                      value={hospProfileForm.accountHolderName}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, accountHolderName: e.target.value }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Bank Name *</label>
-                    <input
-                      type="text"
-                      value={hospProfileForm.bankName}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, bankName: e.target.value }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Business Bank Account No *</label>
-                    <input
-                      type="text"
-                      value={hospProfileForm.bankAccountNo}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, bankAccountNo: e.target.value }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white font-mono"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">IFSC Code *</label>
-                    <input
-                      type="text"
-                      value={hospProfileForm.ifscCode}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, ifscCode: e.target.value.toUpperCase() }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white font-mono uppercase"
-                      required
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Account Type</label>
-                    <select
-                      value={hospProfileForm.accountType || 'Current'}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, accountType: e.target.value }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white"
-                    >
-                      <option value="Current">Current Account</option>
-                      <option value="Savings">Savings Account</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="text-slate-300 font-semibold block mb-1">Official Hospital UPI ID / VPA *</label>
-                    <input
-                      type="text"
-                      value={hospProfileForm.upiId}
-                      onChange={(e) => setHospProfileForm(prev => ({ ...prev, upiId: e.target.value }))}
-                      className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-cyan-300 font-mono font-bold"
-                      required
-                    />
-                  </div>
-                </div>
+                <p className="text-xs text-slate-300">
+                  Bank account and IFSC inputs are disabled until secure backend payment onboarding (Razorpay) is connected.
+                </p>
               </div>
 
               {/* Form Action Buttons */}
@@ -1510,7 +1392,7 @@ export default function HospitalPortal() {
                     {[
                       { label: '1. Hospital Reg Certificate', key: 'hospRegDoc', numKey: 'hospRegDocNo', placeholder: 'Reg No (e.g. REG-TS-88492)' },
                       { label: '2. Clinical Establishment Cert', key: 'clinicalCertDoc', numKey: 'clinicalCertDocNo', placeholder: 'License No (e.g. CEA/TS/2022)' },
-                      { label: '3. NABH Accreditation Cert', key: 'nabhCertDoc', numKey: 'nabhCertDocNo', placeholder: 'NABH No (e.g. NABH-2024-H-199)' },
+                      { label: '3. Accreditation Cert (Optional)', key: 'nabhCertDoc', numKey: 'nabhCertDocNo', placeholder: 'Certificate No (optional)' },
                       { label: '4. Hospital Business PAN', key: 'hospPanDoc', numKey: 'hospPanDocNo', placeholder: 'Business PAN (e.g. AABCH1234F)' },
                       { label: '5. GST Certificate', key: 'gstCertDoc', numKey: 'gstCertDocNo', placeholder: 'GSTIN (e.g. 36AABCH1234F1Z5)' },
                       { label: '6. Pharmacy Drug License', key: 'drugLicenseDoc', numKey: 'drugLicenseDocNo', placeholder: 'Drug License No (e.g. DL/TS/20)' },

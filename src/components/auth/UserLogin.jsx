@@ -11,8 +11,8 @@ import { isBackendConfigured } from '../../lib/supabaseClient';
 export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister }) {
   const { login, ensureTestAccount } = useAuth();
 
-  // Default to Mobile (+91) login; show Email (Cloud / Supabase) toggle when backend is connected.
-  const [loginMode, setLoginMode] = useState('MOBILE'); // 'MOBILE' | 'EMAIL'
+  // Default to Email (Cloud / Supabase) when backend is configured; Mobile tab stays for local testing.
+  const [loginMode, setLoginMode] = useState(isBackendConfigured ? 'EMAIL' : 'MOBILE'); // 'MOBILE' | 'EMAIL'
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -92,7 +92,7 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
         <div className="space-y-3 my-8 relative z-10">
           {[
             { Icon: CalendarCheck, title: 'Instant OP Token Booking', desc: 'Reserve slots and skip physical waiting lines' },
-            { Icon: Smartphone, title: 'Secure UPI & Card Checkout', desc: 'Fast 3D Secure, UPI PIN & Pay-at-Counter options' },
+            { Icon: Smartphone, title: 'Pay-at-Counter & Demo Flow', desc: 'No PIN or card details collected inside the app' },
             { Icon: QrCode, title: 'Digital QR OP Passes', desc: 'Printable consultation receipts with token IDs' },
             { Icon: Star, title: 'Verified Specialist Reviews', desc: 'Ratings from confirmed hospital consultations' },
           ].map(({ Icon, title, desc }, i) => (
@@ -156,29 +156,36 @@ export default function UserLogin({ onGoBack, onBackToPortals, onGoToRegister })
           )}
 
           {isBackendConfigured && (
-            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
-              <button
-                type="button"
-                onClick={() => handleModeSwitch('MOBILE')}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  !isEmailMode
-                    ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Mobile (+91)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleModeSwitch('EMAIL')}
-                className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                  isEmailMode
-                    ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                Email (Cloud)
-              </button>
+            <div className="space-y-1.5">
+              <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('EMAIL')}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    isEmailMode
+                      ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Email (Cloud Account)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleModeSwitch('MOBILE')}
+                  className={`py-2 px-3 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                    !isEmailMode
+                      ? 'bg-white text-cyan-800 shadow-sm border border-slate-200'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Mobile (Local Test)
+                </button>
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {isEmailMode
+                  ? 'Use Email login for real Supabase cloud accounts.'
+                  : 'Mobile tab works for local/testing accounts saved on this browser.'}
+              </p>
             </div>
           )}
 

@@ -90,11 +90,22 @@ export function AuthProvider({ children }) {
   // Hospital/Admin portals keep the existing local login (Phase 1b).
   const login = async (phone, password, options = {}) => {
     if (isBackendConfigured && options.portal === 'patient' && options.mode !== 'local') {
+      const rateKey = String(phone || '').trim().toLowerCase();
+      const rate = checkRateLimit(rateKey);
+      if (!rate.allowed) {
+        showToast(rate.message, 'error');
+        return { success: false, error: rate.message };
+      }
       const result = await signInPatient(phone, password);
       if (!result.success) {
-        showToast('' + (result.error || 'Login failed.'), 'error');
-        return { success: false, error: result.error || 'Login failed.' };
+        const rec = recordFailedAttempt(rateKey);
+        const msg = rec.lockUntil
+          ? 'Too many failed attempts. Account temporarily locked for 15 minutes.'
+          : (result.error || 'Login failed.');
+        showToast(msg, 'error');
+        return { success: false, error: msg };
       }
+      resetRateLimit(rateKey);
       setCurrentUser(result.user);
       showToast(`Welcome back, ${result.user.fullName || ''}!`, 'success');
       return { success: true, user: result.user };

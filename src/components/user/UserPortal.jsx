@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { printOpTicketReceipt, printPdfReport } from '../../utils/exportUtils';
 import AppointmentSlotPicker from '../common/AppointmentSlotPicker';
 import TicketQR from '../common/TicketQR';
-import { validateAge, validateIndianMobile, validateBookingSlot, reportingTime } from '../../utils/validation';
+import { validateAge, validateIndianMobile, validatePassword, validateBookingSlot, reportingTime } from '../../utils/validation';
 import { StarDisplay, StarInput } from '../common/StarRating';
 import { 
   Home, Search, Calendar, Building2, Stethoscope, User, LogOut, MapPin, Clock, 
@@ -29,30 +29,8 @@ export default function UserPortal() {
   const [selectedCity, setSelectedCity] = useState('');
   const [selectedSpecialty, setSelectedSpecialty] = useState('');
 
-  // Amazon / Flipkart Style Multi-Option Payment Gateway State
-  const [checkoutMethod, setCheckoutMethod] = useState('UPI_APPS'); // 'UPI_APPS' | 'UPI_QR' | 'UPI_ID' | 'CARD' | 'NETBANKING' | 'WALLETS' | 'COUNTER'
-  const [selectedUpiApp, setSelectedUpiApp] = useState('GPAY'); // 'GPAY' | 'PHONEPE' | 'PAYTM'
-  const [customUpiId, setCustomUpiId] = useState('');
-  const [isUpiIdVerified, setIsUpiIdVerified] = useState(false);
-  const [cardForm, setCardForm] = useState({
-    cardNumber: '',
-    cardHolder: currentUser?.fullName || '',
-    expiry: '',
-    cvv: ''
-  });
-  const [selectedBank, setSelectedBank] = useState('SBI');
-  const [selectedWallet, setSelectedWallet] = useState('AMAZON_PAY');
-
-  // Interactive Payment Gateway Modal State (Razorpay / 3D Secure Simulation)
-  const [gatewayModal, setGatewayModal] = useState({
-    isOpen: false,
-    method: 'UPI',
-    step: 'INPUT', // 'INPUT' | 'OTP' | 'PIN' | 'PROCESSING'
-    otpInput: '',
-    pinInput: '',
-    utrInput: '',
-    error: ''
-  });
+  // Checkout Method State (no real card/CVV/UPI PIN collected inside the app)
+  const [checkoutMethod, setCheckoutMethod] = useState('COUNTER'); // 'COUNTER' | 'DEMO_ONLINE'
 
   // Booking Modal State
   const [bookingDoctor, setBookingDoctor] = useState(null);
@@ -64,7 +42,7 @@ export default function UserPortal() {
     name: currentUser?.fullName || '',
     phone: currentUser?.phone || '',
     age: '',
-    gender: 'Male',
+    gender: '',
     reason: ''
   });
 
@@ -259,48 +237,34 @@ export default function UserPortal() {
     if (!slotCheck.valid) { alert(slotCheck.error); setBookingStep('FORM'); return; }
     const generatedRef = txnRefNumber || ('DUP' + Math.floor(1000000 + Math.random() * 9000000));
 
-    // Case 1: Pay at Hospital Counter (Cash on Visit)
+    // Case 1: Pay at Hospital Counter (Cash/UPI/Card at hospital desk)
     if (method === 'Counter') {
-      finalizeConfirmedBooking('Counter', generatedRef, 'COUNTER_CASH_' + generatedRef);
+      finalizeConfirmedBooking('Counter', generatedRef, 'COUNTER_' + generatedRef);
       return;
     }
 
-    // Case 2: Open In-App CarePulse 3D Secure & UPI Gateway Authentication Modal
-    const initialStep = (method === 'Card' || method === 'NetBanking') ? 'OTP' : 'PIN';
-    setGatewayModal({
-      isOpen: true,
-      method: method,
-      step: initialStep,
-      otpInput: '',
-      pinInput: '',
-      utrInput: '',
-      error: ''
-    });
-  };
-
-  const handleGatewaySuccess = (paymentTxnId) => {
-    if (payingRef.current) return;
-    const chosenMethod = gatewayModal.method;
-    payingRef.current = true;
-    setIsPaying(true);
-    setGatewayModal(prev => ({ ...prev, isOpen: false }));
-    const generatedRef = txnRefNumber || ('DUP' + Math.floor(1000000 + Math.random() * 9000000));
-
-    // Trigger verification animation and finalize booking
-    setPendingPaymentMethod(chosenMethod);
+    // Case 2: Demo booking without collecting any PIN, OTP, CVV, or bank credentials
+    setPendingPaymentMethod('Demo Online (Not Paid)');
     setVerifyStep(0);
     setBookingStep('VERIFYING');
-
-    setTimeout(() => setVerifyStep(1), 1000);
-    setTimeout(() => setVerifyStep(2), 2000);
+    setTimeout(() => setVerifyStep(1), 600);
+    setTimeout(() => setVerifyStep(2), 1200);
     setTimeout(() => {
       payingRef.current = false;
-      finalizeConfirmedBooking(chosenMethod, generatedRef, paymentTxnId || ('TXN_' + Math.floor(1000000 + Math.random() * 9000000)));
-    }, 3000);
+      finalizeConfirmedBooking('Demo Online (Not Paid)', generatedRef, 'DEMO_' + generatedRef);
+    }, 1800);
   };
 
   const handleUpdateProfile = (e) => {
     e.preventDefault();
+    if (profileForm.newPassword) {
+      const pwCheck = validatePassword(profileForm.newPassword);
+      if (!pwCheck.valid) {
+        if (showToast) showToast(pwCheck.error, 'error');
+        else alert(pwCheck.error);
+        return;
+      }
+    }
     const profileUpdates = {
       fullName: profileForm.fullName,
       email: profileForm.email,
@@ -1099,6 +1063,7 @@ export default function UserPortal() {
                         onChange={(e) => setProfileForm(prev => ({ ...prev, gender: e.target.value }))}
                         className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500/50 rounded-xl p-3 text-white text-xs outline-none"
                       >
+                        <option value="">Select</option>
                         <option value="Male">Male</option>
                         <option value="Female">Female</option>
                         <option value="Other">Other</option>
@@ -1121,11 +1086,12 @@ export default function UserPortal() {
                     <label className="text-slate-400 font-semibold block mb-1">Change Password (Leave blank to keep current)</label>
                     <input
                       type="password"
-                      placeholder="Enter new password (optional)"
+                      placeholder="Min 8 chars, letter + number"
                       value={profileForm.newPassword}
                       onChange={(e) => setProfileForm(prev => ({ ...prev, newPassword: e.target.value }))}
                       className="w-full bg-slate-950 border border-slate-800 focus:border-cyan-500/50 rounded-xl p-3 text-white text-xs outline-none"
                     />
+                    <p className="text-[11px] text-slate-400 mt-1">Minimum 8 characters with at least one letter and one number.</p>
                   </div>
 
                   {/* Form Action Buttons */}
@@ -1311,6 +1277,7 @@ export default function UserPortal() {
                           <label className="text-slate-400 font-semibold block mb-1">Gender</label>
                           <select value={patientDetails.gender} onChange={(e) => setPatientDetails(prev => ({ ...prev, gender: e.target.value }))}
                             className="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white">
+                            <option value="">Select</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
                             <option value="Other">Other</option>
@@ -1351,94 +1318,14 @@ export default function UserPortal() {
                       </h4>
                     </div>
 
-                    <div className="space-y-1">
-                      {/* 1. UPI Apps & QR */}
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutMethod('UPI_APPS')}
-                        className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                          checkoutMethod === 'UPI_APPS'
-                            ? 'bg-cyan-50 text-cyan-800 border-2 border-cyan-500 shadow-sm'
-                            : 'hover:bg-slate-100 text-slate-700 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <Smartphone className="w-4 h-4 text-cyan-600 shrink-0" />
-                          <div>
-                            <span className="block">UPI & QR Code</span>
-                            <span className="text-[10px] text-slate-500 font-normal">GPay, PhonePe, Paytm</span>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-
-                      {/* 2. Credit / Debit Cards */}
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutMethod('CARD')}
-                        className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                          checkoutMethod === 'CARD'
-                            ? 'bg-cyan-50 text-cyan-800 border-2 border-cyan-500 shadow-sm'
-                            : 'hover:bg-slate-100 text-slate-700 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <CreditCard className="w-4 h-4 text-indigo-600 shrink-0" />
-                          <div>
-                            <span className="block">Credit / Debit Card</span>
-                            <span className="text-[10px] text-slate-500 font-normal">Visa, Mastercard, RuPay</span>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-
-                      {/* 3. Net Banking */}
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutMethod('NETBANKING')}
-                        className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                          checkoutMethod === 'NETBANKING'
-                            ? 'bg-cyan-50 text-cyan-800 border-2 border-cyan-500 shadow-sm'
-                            : 'hover:bg-slate-100 text-slate-700 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <Building className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <div>
-                            <span className="block">Net Banking</span>
-                            <span className="text-[10px] text-slate-500 font-normal">SBI, HDFC, ICICI, Axis</span>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-
-                      {/* 4. Digital Wallets */}
-                      <button
-                        type="button"
-                        onClick={() => setCheckoutMethod('WALLETS')}
-                        className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
-                          checkoutMethod === 'WALLETS'
-                            ? 'bg-cyan-50 text-cyan-800 border-2 border-cyan-500 shadow-sm'
-                            : 'hover:bg-slate-100 text-slate-700 border border-transparent'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <Wallet className="w-4 h-4 text-amber-600 shrink-0" />
-                          <div>
-                            <span className="block">Wallets / Amazon Pay</span>
-                            <span className="text-[10px] text-slate-500 font-normal">Amazon Pay, Paytm</span>
-                          </div>
-                        </div>
-                        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                      </button>
-
-                      {/* 5. Pay at Hospital Counter (COD Style) */}
+                    <div className="space-y-2">
+                      {/* 1. Pay at Hospital Counter */}
                       <button
                         type="button"
                         onClick={() => setCheckoutMethod('COUNTER')}
                         className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
                           checkoutMethod === 'COUNTER'
-                            ? 'bg-cyan-50 text-cyan-800 border-2 border-cyan-500 shadow-sm'
+                            ? 'bg-emerald-50 text-emerald-900 border-2 border-emerald-500 shadow-sm'
                             : 'hover:bg-slate-100 text-slate-700 border border-transparent'
                         }`}
                       >
@@ -1446,7 +1333,27 @@ export default function UserPortal() {
                           <Banknote className="w-4 h-4 text-emerald-600 shrink-0" />
                           <div>
                             <span className="block">Pay at Counter</span>
-                            <span className="text-[10px] text-slate-500 font-normal">Cash on Hospital Visit</span>
+                            <span className="text-[10px] text-slate-500 font-normal">Recommended · Pay at Hospital</span>
+                          </div>
+                        </div>
+                        <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                      </button>
+
+                      {/* 2. Demo Online Booking (No Payment Collected) */}
+                      <button
+                        type="button"
+                        onClick={() => setCheckoutMethod('DEMO_ONLINE')}
+                        className={`w-full p-2.5 rounded-xl text-left text-xs font-bold transition-all flex items-center justify-between cursor-pointer ${
+                          checkoutMethod === 'DEMO_ONLINE'
+                            ? 'bg-amber-50 text-amber-900 border-2 border-amber-500 shadow-sm'
+                            : 'hover:bg-slate-100 text-slate-700 border border-transparent'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <CreditCard className="w-4 h-4 text-amber-600 shrink-0" />
+                          <div>
+                            <span className="block">Demo — Not Paid</span>
+                            <span className="text-[10px] text-slate-500 font-normal">Online gateway pending setup</span>
                           </div>
                         </div>
                         <ChevronRight className="w-3.5 h-3.5 opacity-60" />
@@ -1457,321 +1364,53 @@ export default function UserPortal() {
                   <div className="pt-3 border-t border-slate-200">
                     <div className="flex items-center gap-1.5 text-[11px] text-slate-600 font-semibold">
                       <ShieldCheck className="w-4 h-4 text-emerald-600" />
-                      <span>Demo checkout — no real money is collected</span>
+                      <span>No PIN, OTP, or card details are collected here</span>
                     </div>
                   </div>
                 </div>
 
-                {/* ═══ 2. CENTER INTERACTIVE PAYMENT FORM ═══ */}
+                {/* ═══ 2. CENTER PAYMENT OPTION DETAILS ═══ */}
                 <div className="flex-1 p-5 sm:p-6 overflow-y-auto custom-scrollbar flex flex-col justify-start">
-                  
-                  {/* OPTION A: UPI APPS & QR CODE */}
-                  {checkoutMethod === 'UPI_APPS' && (
-                    <div className="space-y-5">
-                      <div>
-                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <Smartphone className="w-5 h-5 text-cyan-600" /> UPI Payment (Demo)
-                        </h4>
-                        <p className="text-xs text-slate-500">Demo checkout: this simulates UPI payment. Use Pay at Counter for a real visit.</p>
-                      </div>
-
-                      {/* 1-Click Fast App Pills */}
-                      <div>
-                        <label className="text-xs font-bold text-slate-700 block mb-2">1. Select Preferred UPI App:</label>
-                        <div className="grid grid-cols-3 gap-2.5">
-                          {[
-                            { id: 'GPAY', name: 'Google Pay', icon: '', color: 'border-emerald-300 hover:border-emerald-500' },
-                            { id: 'PHONEPE', name: 'PhonePe', icon: '', color: 'border-purple-300 hover:border-purple-500' },
-                            { id: 'PAYTM', name: 'Paytm UPI', icon: '', color: 'border-blue-300 hover:border-blue-500' }
-                          ].map(app => (
-                            <button
-                              key={app.id}
-                              type="button"
-                              onClick={() => setSelectedUpiApp(app.id)}
-                              className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
-                                selectedUpiApp === app.id
-                                  ? 'bg-cyan-50 border-2 border-cyan-600 shadow-sm'
-                                  : `bg-white ${app.color} shadow-xs`
-                              }`}
-                            >
-                              <span className="text-xl block mb-1">{app.icon}</span>
-                              <span className="text-xs font-bold text-slate-900 block">{app.name}</span>
-                            </button>
-                          ))}
-                        </div>
-                      </div>
-
-                      {/* Enter UPI ID / VPA */}
-                      <div className="bg-white p-3.5 rounded-2xl border border-slate-200 space-y-2 shadow-xs">
-                        <label className="text-xs font-bold text-slate-700 block">2. Or Enter Any UPI ID (VPA):</label>
-                        <div className="flex gap-2">
-                          <input
-                            type="text"
-                            placeholder="e.g. yourname@okhdfcbank / mobile@ybl"
-                            value={customUpiId}
-                            onChange={(e) => {
-                              setCustomUpiId(e.target.value);
-                              setIsUpiIdVerified(false);
-                            }}
-                            className="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900 outline-none focus:border-cyan-500 font-mono"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (customUpiId.includes('@')) {
-                                setIsUpiIdVerified(true);
-                                showToast('UPI ID Verified Successfully!', 'success');
-                              } else {
-                                showToast('Please enter a valid UPI ID (e.g. user@okaxis)', 'error');
-                              }
-                            }}
-                            className="bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs px-4 py-2 rounded-xl cursor-pointer shadow-xs active:scale-95 transition-all"
-                          >
-                            {isUpiIdVerified ? '✓ Verified' : 'Verify'}
-                          </button>
-                        </div>
-                        {isUpiIdVerified && (
-                          <span className="text-[11px] text-emerald-700 font-bold flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Account Verified: {customUpiId}
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Dynamic Offline QR Code with Countdown */}
-                      {(() => {
-                        const payHosp = hospitals.find(h => h._id === bookingDoctor?.hospitalId);
-                        const upiPayload = `upi://pay?pa=${payHosp?.upiId || ''}&pn=${payHosp?.hospitalName || 'Hospital'}&am=${bookingDoctor?.opFee || 0}&cu=INR&tr=${txnRefNumber}`;
-                        return (
-                          <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 shadow-xs">
-                            <div className="p-2 bg-white rounded-xl border border-slate-300 shadow-sm shrink-0">
-                              {payHosp?.upiQrCode ? (
-                                <img
-                                  src={payHosp.upiQrCode}
-                                  className="w-28 h-28 object-contain rounded-lg"
-                                  alt="UPI QR Code"
-                                />
-                              ) : (
-                                <TicketQR value={upiPayload} size={112} />
-                              )}
-                            </div>
-                            <div className="space-y-1.5 text-center sm:text-left">
-                              <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full inline-block">
-                                Demo / Simulated QR
-                              </span>
-                              <h5 className="font-bold text-xs text-slate-900">Do not send real money</h5>
-                              <p className="text-[11px] text-slate-500 font-medium">
-                                Time Left : <span className="font-mono font-bold text-cyan-700">{formatTimer(paymentTimer)}</span>
-                              </p>
-                              <p className="text-[10px] text-slate-400 font-mono">
-                                Ref: {txnRefNumber}
-                              </p>
-                            </div>
-                          </div>
-                        );
-                      })()}
-                    </div>
-                  )}
-
-                  {/* OPTION B: CREDIT / DEBIT CARDS */}
-                  {checkoutMethod === 'CARD' && (
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <CreditCard className="w-5 h-5 text-indigo-600" /> Credit or Debit Card
-                        </h4>
-                        <p className="text-xs text-slate-500">We accept Visa, MasterCard, RuPay, Maestro & Amex.</p>
-                      </div>
-
-                      <div className="bg-white p-4 rounded-2xl border border-slate-200 space-y-3.5 shadow-xs">
-                        <div>
-                          <label className="text-xs font-bold text-slate-700 block mb-1">Card Number *</label>
-                          <div className="relative">
-                            <input
-                              type="text"
-                              maxLength={19}
-                              placeholder="4123 4567 8901 2345"
-                              value={cardForm.cardNumber}
-                              onChange={(e) => {
-                                const v = e.target.value.replace(/\D/g, '').replace(/(.{4})/g, '$1 ').trim();
-                                setCardForm(prev => ({ ...prev, cardNumber: v }));
-                              }}
-                              className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-indigo-500 font-mono tracking-wider"
-                            />
-                            <CreditCard className="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" />
-                          </div>
-                        </div>
-
-                        <div>
-                          <label className="text-xs font-bold text-slate-700 block mb-1">Cardholder Name *</label>
-                          <input
-                            type="text"
-                            placeholder="Name as printed on card"
-                            value={cardForm.cardHolder}
-                            onChange={(e) => setCardForm(prev => ({ ...prev, cardHolder: e.target.value }))}
-                            className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-indigo-500 font-semibold"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3">
-                          <div>
-                            <label className="text-xs font-bold text-slate-700 block mb-1">Expiry Date (MM/YY) *</label>
-                            <input
-                              type="text"
-                              maxLength={5}
-                              placeholder="12/28"
-                              value={cardForm.expiry}
-                              onChange={(e) => {
-                                let v = e.target.value.replace(/\D/g, '');
-                                if (v.length > 2) v = v.slice(0, 2) + '/' + v.slice(2, 4);
-                                setCardForm(prev => ({ ...prev, expiry: v }));
-                              }}
-                              className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-indigo-500 font-mono"
-                            />
-                          </div>
-                          <div>
-                            <label className="text-xs font-bold text-slate-700 block mb-1">CVV / CVC *</label>
-                            <input
-                              type="password"
-                              maxLength={4}
-                              placeholder="•••"
-                              value={cardForm.cvv}
-                              onChange={(e) => setCardForm(prev => ({ ...prev, cvv: e.target.value.replace(/\D/g, '').slice(0, 4) }))}
-                              className="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 outline-none focus:border-indigo-500 font-mono tracking-widest"
-                            />
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-500">
-                          <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                          <span>Demo only: do not enter real card details. Live payments need a hosted gateway.</span>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* OPTION C: NET BANKING */}
-                  {checkoutMethod === 'NETBANKING' && (
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <Building className="w-5 h-5 text-emerald-600" /> Internet Banking
-                        </h4>
-                        <p className="text-xs text-slate-500">Select your bank from top Indian banking institutions.</p>
-                      </div>
-
-                      <div className="grid grid-cols-3 gap-2.5">
-                        {[
-                          { id: 'SBI', name: 'State Bank of India', short: 'SBI' },
-                          { id: 'HDFC', name: 'HDFC Bank', short: 'HDFC' },
-                          { id: 'ICICI', name: 'ICICI Bank', short: 'ICICI' },
-                          { id: 'AXIS', name: 'Axis Bank', short: 'AXIS' },
-                          { id: 'KOTAK', name: 'Kotak Mahindra', short: 'KOTAK' },
-                          { id: 'PNB', name: 'Punjab National Bank', short: 'PNB' }
-                        ].map(bank => (
-                          <button
-                            key={bank.id}
-                            type="button"
-                            onClick={() => setSelectedBank(bank.id)}
-                            className={`p-3 rounded-2xl border text-center transition-all cursor-pointer ${
-                              selectedBank === bank.id
-                                ? 'bg-emerald-50 border-2 border-emerald-600 shadow-sm'
-                                : 'bg-white border-slate-200 hover:border-slate-300 shadow-xs'
-                            }`}
-                          >
-                            <span className="font-mono font-extrabold text-xs text-slate-900 block mb-0.5">{bank.short}</span>
-                            <span className="text-[10px] text-slate-500 font-medium block truncate">{bank.name}</span>
-                          </button>
-                        ))}
-                      </div>
-
-                      <div className="bg-white p-3.5 rounded-2xl border border-slate-200">
-                        <label className="text-xs font-bold text-slate-700 block mb-1.5">Or Choose from All Indian Banks:</label>
-                        <select
-                          value={selectedBank}
-                          onChange={(e) => setSelectedBank(e.target.value)}
-                          className="w-full bg-slate-50 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900 outline-none focus:border-emerald-500"
-                        >
-                          <option value="SBI">State Bank of India (SBI)</option>
-                          <option value="HDFC">HDFC Bank</option>
-                          <option value="ICICI">ICICI Bank</option>
-                          <option value="AXIS">Axis Bank</option>
-                          <option value="KOTAK">Kotak Mahindra Bank</option>
-                          <option value="PNB">Punjab National Bank</option>
-                          <option value="BOB">Bank of Baroda</option>
-                          <option value="CANARA">Canara Bank</option>
-                          <option value="UNION">Union Bank of India</option>
-                          <option value="INDUSIND">IndusInd Bank</option>
-                        </select>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* OPTION D: DIGITAL WALLETS */}
-                  {checkoutMethod === 'WALLETS' && (
-                    <div className="space-y-4">
-                      <div>
-                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <Wallet className="w-5 h-5 text-amber-600" /> Digital Wallets & Pay Later
-                        </h4>
-                        <p className="text-xs text-slate-500">Fast 1-click checkout with your linked wallet balance.</p>
-                      </div>
-
-                      <div className="space-y-2.5">
-                        {[
-                          { id: 'AMAZON_PAY', name: 'Amazon Pay Balance & UPI', icon: '', desc: 'Instant 1-Click Pay' },
-                          { id: 'PAYTM', name: 'Paytm Wallet & Postpaid', icon: '', desc: 'Link and pay via Paytm' },
-                          { id: 'MOBIKWIK', name: 'MobiKwik / ZIP Pay Later', icon: '', desc: 'Pay next month' }
-                        ].map(w => (
-                          <div
-                            key={w.id}
-                            onClick={() => setSelectedWallet(w.id)}
-                            className={`p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between ${
-                              selectedWallet === w.id
-                                ? 'bg-amber-50/60 border-2 border-amber-500 shadow-sm'
-                                : 'bg-white border-slate-200 hover:border-slate-300'
-                            }`}
-                          >
-                            <div className="flex items-center gap-3">
-                              <span className="text-2xl">{w.icon}</span>
-                              <div>
-                                <span className="font-bold text-xs text-slate-900 block">{w.name}</span>
-                                <span className="text-[10px] text-slate-500">{w.desc}</span>
-                              </div>
-                            </div>
-                            <input
-                              type="radio"
-                              name="walletSelection"
-                              checked={selectedWallet === w.id}
-                              onChange={() => setSelectedWallet(w.id)}
-                              className="w-4 h-4 text-amber-600 cursor-pointer"
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* OPTION E: PAY AT HOSPITAL COUNTER */}
                   {checkoutMethod === 'COUNTER' && (
                     <div className="space-y-4">
                       <div>
                         <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
-                          <Banknote className="w-5 h-5 text-emerald-600" /> Pay at Hospital Counter (Cash on Visit)
+                          <Banknote className="w-5 h-5 text-emerald-600" /> Pay at Hospital Counter
                         </h4>
-                        <p className="text-xs text-slate-500">Book token online now and pay cash/card upon hospital arrival.</p>
+                        <p className="text-xs text-slate-500">Reserve your OP token now and pay the consultation fee directly at the hospital counter.</p>
                       </div>
 
                       <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 text-xs text-emerald-900 shadow-xs">
-                        <span className="font-bold text-sm block">Hospital Counter Payment Terms:</span>
+                        <span className="font-bold text-sm block">Counter Payment Details:</span>
                         <ul className="list-disc list-inside space-y-1 text-[11px] text-emerald-800">
-                          <li>Your digital queue token will be confirmed immediately.</li>
-                          <li>Please arrive 15 minutes before slot time to pay at the OP Registration Counter.</li>
-                          <li>Accepted at desk: Cash, Cards, UPI QR, Hospital Health Cards.</li>
+                          <li>Your ticket will clearly show <strong>Pay at Hospital Counter</strong>.</li>
+                          <li>Arrive 15–30 minutes before your slot time to complete payment at reception.</li>
+                          <li>No online payment or bank/card information is collected by this app.</li>
                         </ul>
                       </div>
                     </div>
                   )}
 
+                  {checkoutMethod === 'DEMO_ONLINE' && (
+                    <div className="space-y-4">
+                      <div>
+                        <h4 className="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                          <AlertTriangle className="w-5 h-5 text-amber-600" /> Demo Booking (Online Gateway Pending)
+                        </h4>
+                        <p className="text-xs text-slate-500">Live payment gateway (Razorpay) is not connected yet.</p>
+                      </div>
+
+                      <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 space-y-2 text-xs text-amber-950 shadow-xs">
+                        <span className="font-bold text-sm block">Important Notice — Demo Mode Only</span>
+                        <ul className="list-disc list-inside space-y-1 text-[11px] text-amber-900">
+                          <li><strong>We never ask for your UPI PIN, Card CVV, or Bank OTP inside this app.</strong></li>
+                          <li>Your ticket will be clearly labelled <strong>Demo — Not Paid</strong>.</li>
+                          <li>Once Razorpay is connected on the backend, online payments will happen only on Razorpay&apos;s hosted checkout page.</li>
+                          <li>For real hospital visits right now, choose <strong>Pay at Counter</strong>.</li>
+                        </ul>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 {/* ═══ 3. RIGHT FLIPKART/AMAZON ORDER SUMMARY & ACTION ═══ */}
@@ -1827,17 +1466,12 @@ export default function UserPortal() {
                       type="button"
                       disabled={isPaying}
                       onClick={() => {
-                        let finalMethod = 'UPI';
-                        if (checkoutMethod === 'CARD') finalMethod = 'Card';
-                        else if (checkoutMethod === 'NETBANKING') finalMethod = 'NetBanking';
-                        else if (checkoutMethod === 'WALLETS') finalMethod = 'Wallet';
-                        else if (checkoutMethod === 'COUNTER') finalMethod = 'Counter';
-                        handleConfirmPayment(finalMethod);
+                        handleConfirmPayment(checkoutMethod === 'COUNTER' ? 'Counter' : 'Demo');
                       }}
                       className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 cursor-pointer text-sm transition-all active:scale-[0.98]"
                     >
                       <Lock className="w-4 h-4" />
-                      {isPaying ? 'Processing…' : checkoutMethod === 'COUNTER' ? 'Confirm Counter Booking' : `Pay ₹${bookingDoctor?.opFee} (Demo)`}
+                      {isPaying ? 'Processing…' : checkoutMethod === 'COUNTER' ? 'Confirm Counter Booking' : 'Confirm Demo Booking (Not Paid)'}
                     </button>
 
                     <p className="text-[11px] text-slate-500 text-center leading-relaxed">
@@ -1863,7 +1497,7 @@ export default function UserPortal() {
                 <div>
                   <p className="text-[10px] text-cyan-400 font-bold tracking-wider mb-1">SECURE PAYMENT GATEWAY</p>
                   <h3 className="font-bold text-white text-lg">
-                    {verifyStep < 2 ? 'Verifying Your Payment...' : 'Payment Confirmed!'}
+                    {verifyStep < 2 ? 'Creating Demo Booking...' : 'Demo Booking Confirmed'}
                   </h3>
                 </div>
 
@@ -1892,12 +1526,12 @@ export default function UserPortal() {
                       )}
                     </div>
                     <div className="text-left">
-                      <p className={`text-xs font-bold ${verifyStep >= 1 ? 'text-emerald-400' : 'text-cyan-300'}`}>Connecting to UPI Gateway</p>
-                      <p className="text-[10px] text-slate-400">Confirming your demo booking...</p>
+                      <p className={`text-xs font-bold ${verifyStep >= 1 ? 'text-emerald-400' : 'text-cyan-300'}`}>Preparing OP Token</p>
+                      <p className="text-[10px] text-slate-400">Creating your demo booking without charging any money...</p>
                     </div>
                   </div>
 
-                  {/* Step 2: Verifying Transaction */}
+                  {/* Step 2: Labeling Demo Status */}
                   <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-500 ${verifyStep >= 1 ? 'border-cyan-500/40 bg-cyan-950/30' : 'border-slate-800 bg-slate-900/30 opacity-40'}`}>
                     <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${verifyStep >= 2 ? 'bg-emerald-500 text-white' : verifyStep === 1 ? 'bg-cyan-500/30 text-cyan-300' : 'bg-slate-800 text-slate-600'}`}>
                       {verifyStep >= 2 ? '✓' : verifyStep === 1 ? (
@@ -1905,30 +1539,30 @@ export default function UserPortal() {
                       ) : '2'}
                     </div>
                     <div className="text-left">
-                      <p className={`text-xs font-bold ${verifyStep >= 2 ? 'text-emerald-400' : verifyStep >= 1 ? 'text-cyan-300' : 'text-slate-600'}`}>Verifying UPI Transaction</p>
-                      <p className="text-[10px] text-slate-400">Checking bank debit confirmation & TRID...</p>
+                      <p className={`text-xs font-bold ${verifyStep >= 2 ? 'text-emerald-400' : verifyStep >= 1 ? 'text-cyan-300' : 'text-slate-600'}`}>Saving Appointment Details</p>
+                      <p className="text-[10px] text-slate-400">Marked clearly as Demo — Not Paid</p>
                     </div>
                   </div>
 
-                  {/* Step 3: Amount Credit Confirmed */}
-                  <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-500 ${verifyStep >= 2 ? 'border-emerald-500/40 bg-emerald-950/30' : 'border-slate-800 bg-slate-900/30 opacity-40'}`}>
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${verifyStep >= 2 ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-slate-600'}`}>
+                  {/* Step 3: Done */}
+                  <div className={`flex items-center gap-3 p-3 rounded-xl border transition-all duration-500 ${verifyStep >= 2 ? 'border-amber-500/40 bg-amber-950/30' : 'border-slate-800 bg-slate-900/30 opacity-40'}`}>
+                    <div className={`w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 ${verifyStep >= 2 ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-600'}`}>
                       {verifyStep >= 2 ? '✓' : '3'}
                     </div>
                     <div className="text-left">
-                      <p className={`text-xs font-bold ${verifyStep >= 2 ? 'text-emerald-400' : 'text-slate-600'}`}>
-                        {verifyStep >= 2 ? `₹${bookingDoctor?.opFee} Credited to Hospital Account ✓` : 'Amount Credit Verification'}
+                      <p className={`text-xs font-bold ${verifyStep >= 2 ? 'text-amber-300' : 'text-slate-600'}`}>
+                        {verifyStep >= 2 ? 'Demo — Not Paid (No charge made)' : 'Finalizing Ticket'}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {verifyStep >= 2 ? 'Transaction ID verified. Booking auto-confirmed!' : 'Waiting for bank credit confirmation...'}
+                        {verifyStep >= 2 ? 'Opening your OP booking pass...' : 'Preparing digital ticket...'}
                       </p>
                     </div>
                   </div>
                 </div>
 
                 {verifyStep >= 2 && (
-                  <div className="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3 w-full">
-                    <p className="text-emerald-400 font-bold text-sm">Payment Successfully Verified!</p>
+                  <div className="bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3 w-full">
+                    <p className="text-amber-300 font-bold text-sm">Demo — Paid kaadu</p>
                     <p className="text-slate-400 text-[11px] mt-0.5">Opening your OP Appointment Ticket...</p>
                   </div>
                 )}
@@ -1952,7 +1586,7 @@ export default function UserPortal() {
                 <CheckCircle2 className="w-7 h-7" />
               </div>
               <h3 className="font-extrabold text-emerald-400 text-lg">Booking Confirmed ✓</h3>
-              <p className="text-[11px] text-slate-300">Show this ticket / QR at the hospital desk. {selectedTicket.paymentMethod === 'Counter' ? 'Pay the fee at the counter.' : 'Online payment was simulated (demo).'}</p>
+              <p className="text-[11px] text-slate-300">Show this ticket / QR at the hospital desk. {selectedTicket.paymentMethod === 'Counter' ? 'Pay the fee at the hospital counter.' : 'Demo — Paid kaadu (no real payment collected).'}</p>
             </div>
 
             {/* PDF Printable Sheet Box */}
@@ -1965,8 +1599,8 @@ export default function UserPortal() {
                     <span className="text-[10px] text-slate-400 block font-semibold">UNIQUE OP TOKEN CODE</span>
                     <span className="font-mono text-cyan-300 font-extrabold text-base tracking-wider">#{selectedTicket.bookingId}</span>
                   </div>
-                  <span className="bg-emerald-500 text-slate-950 text-[10px] font-extrabold px-2.5 py-1 rounded-md">
-                    {(selectedTicket.status || 'Confirmed').toUpperCase()}{selectedTicket.paymentMethod === 'Counter' ? ' · PAY AT COUNTER' : ''}
+                  <span className={`${selectedTicket.paymentMethod === 'Counter' ? 'bg-emerald-500 text-slate-950' : 'bg-amber-400 text-slate-950'} text-[10px] font-extrabold px-2.5 py-1 rounded-md`}>
+                    {selectedTicket.paymentMethod === 'Counter' ? 'PAY AT COUNTER' : 'DEMO — NOT PAID'}
                   </span>
                 </div>
                 
@@ -1985,7 +1619,7 @@ export default function UserPortal() {
                 <p className="text-cyan-300 font-semibold">Hospital: {selectedTicket.hospitalName}</p>
                 <p className="text-slate-300"><strong>Date & Time:</strong> {selectedTicket.date} at {selectedTicket.time}</p>
                 <p className="text-slate-300"><strong>User Name:</strong> {selectedTicket.userName} ({selectedTicket.userPhone})</p>
-                <p className="text-slate-300"><strong>Fee Paid:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span></p>
+                <p className="text-slate-300"><strong>Consultation Fee:</strong> <span className="text-emerald-400 font-bold text-sm">₹{selectedTicket.opFee}</span> ({selectedTicket.paymentMethod === 'Counter' ? 'Pay at Counter' : 'Demo — Paid kaadu'})</p>
                 <p className="text-slate-300"><strong>Payment Mode:</strong> {selectedTicket.paymentMethod || 'Online (Demo)'}</p>
                 {selectedTicket.tokenNumber && <p className="text-slate-300"><strong>Queue Token:</strong> <span className="font-extrabold text-cyan-300">{selectedTicket.tokenNumber}</span></p>}
                 <p className="text-slate-300"><strong>Reporting Time:</strong> {reportingTime(selectedTicket.time)} (30 min before slot)</p>
@@ -2231,160 +1865,6 @@ export default function UserPortal() {
           <span className="text-[10px]">Profile</span>
         </button>
       </div>
-      {/* ═══ INTERACTIVE CAREPULSE SECURE PAYMENT GATEWAY MODAL (3D SECURE & UPI PIN SIMULATOR) ═══ */}
-      {gatewayModal.isOpen && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-[200] flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden text-slate-900 animate-in fade-in zoom-in-95 duration-200">
-            
-            {/* Header */}
-            <div className="bg-gradient-to-r from-slate-900 via-cyan-950 to-slate-900 p-4 text-white flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-cyan-500/20 border border-cyan-400/40 flex items-center justify-center text-cyan-300">
-                  <ShieldCheck className="w-5 h-5" />
-                </div>
-                <div>
-                  <h4 className="font-extrabold text-sm flex items-center gap-1.5">
-                    CarePulse Demo Checkout
-                    <span className="bg-amber-500 text-white text-[9px] font-mono px-1.5 py-0.5 rounded font-bold">DEMO</span>
-                  </h4>
-                  <p className="text-[10px] text-cyan-200">Simulated payment — no real money moves</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setGatewayModal(prev => ({ ...prev, isOpen: false }))}
-                className="text-slate-400 hover:text-white p-1 rounded-lg cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Content Body */}
-            <div className="p-6 space-y-5">
-              
-              {/* Transaction Amount Header */}
-              <div className="bg-slate-50 rounded-2xl p-3.5 border border-slate-200 flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Merchant & Doctor</span>
-                  <strong className="text-xs text-slate-900 block">{bookingDoctor?.doctorName}</strong>
-                  <span className="text-[11px] text-slate-500 font-medium">{(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.hospitalName}</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Payable Amount</span>
-                  <span className="text-lg font-extrabold text-cyan-700">₹{bookingDoctor?.opFee}.00</span>
-                </div>
-              </div>
-
-              {/* Step 1: UPI PIN Screen */}
-              {gatewayModal.step === 'PIN' && (
-                <div className="space-y-4">
-                  <div className="text-center space-y-1">
-                    <div className="w-12 h-12 rounded-2xl bg-cyan-50 border border-cyan-200 mx-auto flex items-center justify-center text-cyan-700 text-2xl">
-
-                    </div>
-                    <h5 className="font-extrabold text-sm text-slate-900">Enter UPI PIN</h5>
-                    <p className="text-xs text-slate-500">
-                      Enter your 4 or 6 digit UPI PIN to authorize <strong>₹{bookingDoctor?.opFee}</strong> transfer.
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <input
-                      type="password"
-                      maxLength={6}
-                      autoFocus
-                      placeholder="••••"
-                      value={gatewayModal.pinInput}
-                      onChange={(e) => setGatewayModal(prev => ({ ...prev, pinInput: e.target.value.replace(/\D/g, '') }))}
-                      className="w-full text-center tracking-[1em] text-2xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-2xl outline-none focus:border-cyan-500 focus:bg-white text-slate-900 font-mono shadow-inner"
-                    />
-                    <p className="text-[11px] text-slate-400 text-center">
-                      (Demo: enter any 4-6 digit PIN. Never enter your real UPI PIN here.)
-                    </p>
-                  </div>
-
-                  {gatewayModal.error && (
-                    <p className="text-xs text-rose-600 font-semibold text-center">{gatewayModal.error}</p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!gatewayModal.pinInput || gatewayModal.pinInput.length < 4) {
-                        setGatewayModal(prev => ({ ...prev, error: 'Please enter at least 4 digits UPI PIN' }));
-                        return;
-                      }
-                      const txnId = 'UPI_PAY_' + Math.floor(1000000 + Math.random() * 9000000);
-                      handleGatewaySuccess(txnId);
-                    }}
-                    className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-cyan-500/25 flex items-center justify-center gap-2 cursor-pointer text-sm transition-all active:scale-[0.98]"
-                  >
-                    <CheckCircle2 className="w-4 h-4" /> Submit & Pay ₹{bookingDoctor?.opFee}
-                  </button>
-                </div>
-              )}
-
-              {/* Step 2: Card / NetBanking 3D Secure Bank OTP Screen */}
-              {gatewayModal.step === 'OTP' && (
-                <div className="space-y-4">
-                  <div className="text-center space-y-1">
-                    <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-200 mx-auto flex items-center justify-center text-indigo-700 text-2xl">
-
-                    </div>
-                    <h5 className="font-extrabold text-sm text-slate-900">Bank 3D Secure OTP</h5>
-                    <p className="text-xs text-slate-500">
-                      Enter the 6-digit One Time Password (OTP) sent to your registered mobile number.
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <input
-                      type="text"
-                      maxLength={6}
-                      autoFocus
-                      placeholder="••••••"
-                      value={gatewayModal.otpInput}
-                      onChange={(e) => setGatewayModal(prev => ({ ...prev, otpInput: e.target.value.replace(/\D/g, '') }))}
-                      className="w-full text-center tracking-[0.6em] text-2xl font-bold py-3 bg-slate-50 border border-slate-300 rounded-2xl outline-none focus:border-indigo-500 focus:bg-white text-slate-900 font-mono shadow-inner"
-                    />
-                    <p className="text-[11px] text-slate-400 text-center">Demo: enter any 4-6 digit code. OTPs are never displayed here.</p>
-                  </div>
-
-                  {gatewayModal.error && (
-                    <p className="text-xs text-rose-600 font-semibold text-center">{gatewayModal.error}</p>
-                  )}
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!gatewayModal.otpInput || gatewayModal.otpInput.length < 4) {
-                        setGatewayModal(prev => ({ ...prev, error: 'Please enter a valid OTP' }));
-                        return;
-                      }
-                      const txnId = 'CARD_TXN_' + Math.floor(1000000 + Math.random() * 9000000);
-                      handleGatewaySuccess(txnId);
-                    }}
-                    className="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold py-3.5 rounded-2xl shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer text-sm transition-all active:scale-[0.98]"
-                  >
-                    <Lock className="w-4 h-4" /> Authorize ₹{bookingDoctor?.opFee} Payment
-                  </button>
-                </div>
-              )}
-
-            </div>
-
-            {/* Footer Trust Bar */}
-            <div className="bg-slate-50 border-t border-slate-200 px-6 py-3 flex items-center justify-between text-[11px] text-slate-500">
-              <span className="flex items-center gap-1 font-semibold text-slate-600">
-                <ShieldCheck className="w-4 h-4 text-emerald-600" /> Demo checkout
-              </span>
-              <span>Simulated payment</span>
-            </div>
-
-          </div>
-        </div>
-      )}
-
     </div>
   );
 }
