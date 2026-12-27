@@ -5,6 +5,17 @@ import { syncAppointmentToBackend } from '../services/backendAppointments';
 
 const DbContext = createContext();
 
+const safeReadArray = (key, fallback = []) => {
+  try {
+    const saved = localStorage.getItem(key);
+    if (!saved) return fallback;
+    const parsed = JSON.parse(saved);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export function DbProvider({ children }) {
   // Purge legacy OTP dispatch logs that stored plaintext codes (once).
   useEffect(() => {
@@ -15,8 +26,7 @@ export function DbProvider({ children }) {
     } catch (e) {}
   }, []);
   const [users, setUsers] = useState(() => {
-    const saved = localStorage.getItem('op_db_users');
-    let loadedUsers = saved ? JSON.parse(saved) : [];
+    let loadedUsers = safeReadArray('op_db_users', []);
     if (DEMO_MODE) {
       // Demo build only (VITE_DEMO_MODE=true): seed labelled demo accounts.
       initialUsers.forEach(initUser => {
@@ -30,38 +40,24 @@ export function DbProvider({ children }) {
     return loadedUsers;
   });
 
-  const [hospitals, setHospitals] = useState(() => {
-    const saved = localStorage.getItem('op_db_hospitals');
-    return saved ? JSON.parse(saved) : initialHospitals;
-  });
+  const [hospitals, setHospitals] = useState(() => safeReadArray('op_db_hospitals', initialHospitals));
 
-  const [doctors, setDoctors] = useState(() => {
-    const saved = localStorage.getItem('op_db_doctors');
-    return saved ? JSON.parse(saved) : initialDoctors;
-  });
+  const [doctors, setDoctors] = useState(() => safeReadArray('op_db_doctors', initialDoctors));
 
   const [bookings, setBookings] = useState(() => {
     const saved = localStorage.getItem('op_db_bookings');
     if (!saved) return DEMO_MODE ? initialBookings : [];
-    if (DEMO_MODE) return JSON.parse(saved);
+    const loaded = safeReadArray('op_db_bookings', []);
+    if (DEMO_MODE) return loaded;
     const demoIds = new Set(initialBookings.map(b => b._id));
-    return JSON.parse(saved).filter(b => !demoIds.has(b._id));
+    return loaded.filter(b => !demoIds.has(b._id));
   });
 
-  const [reviews, setReviews] = useState(() => {
-    const saved = localStorage.getItem('op_db_reviews');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [reviews, setReviews] = useState(() => safeReadArray('op_db_reviews', []));
 
-  const [notifications, setNotifications] = useState(() => {
-    const saved = localStorage.getItem('op_db_notifications');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [notifications, setNotifications] = useState(() => safeReadArray('op_db_notifications', []));
 
-  const [prescriptions, setPrescriptions] = useState(() => {
-    const saved = localStorage.getItem('op_db_prescriptions');
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [prescriptions, setPrescriptions] = useState(() => safeReadArray('op_db_prescriptions', []));
 
   const [lastLiveSync, setLastLiveSync] = useState(Date.now());
 
@@ -112,14 +108,16 @@ export function DbProvider({ children }) {
 
     // Storage Event Listener (Cross-window multi-browser real-time sync)
     const handleStorageChange = (e) => {
-      if (e.key === 'op_db_bookings' && e.newValue) setBookings(JSON.parse(e.newValue));
-      if (e.key === 'op_db_hospitals' && e.newValue) setHospitals(JSON.parse(e.newValue));
-      if (e.key === 'op_db_doctors' && e.newValue) setDoctors(JSON.parse(e.newValue));
-      if (e.key === 'op_db_users' && e.newValue) setUsers(JSON.parse(e.newValue));
-      if (e.key === 'op_db_notifications' && e.newValue) setNotifications(JSON.parse(e.newValue));
-      if (e.key === 'op_db_prescriptions' && e.newValue) setPrescriptions(JSON.parse(e.newValue));
-      if (e.key === 'op_db_reviews' && e.newValue) setReviews(JSON.parse(e.newValue));
-      setLastLiveSync(Date.now());
+      try {
+        if (e.key === 'op_db_bookings' && e.newValue) setBookings(JSON.parse(e.newValue));
+        if (e.key === 'op_db_hospitals' && e.newValue) setHospitals(JSON.parse(e.newValue));
+        if (e.key === 'op_db_doctors' && e.newValue) setDoctors(JSON.parse(e.newValue));
+        if (e.key === 'op_db_users' && e.newValue) setUsers(JSON.parse(e.newValue));
+        if (e.key === 'op_db_notifications' && e.newValue) setNotifications(JSON.parse(e.newValue));
+        if (e.key === 'op_db_prescriptions' && e.newValue) setPrescriptions(JSON.parse(e.newValue));
+        if (e.key === 'op_db_reviews' && e.newValue) setReviews(JSON.parse(e.newValue));
+        setLastLiveSync(Date.now());
+      } catch {}
     };
 
     window.addEventListener('storage', handleStorageChange);

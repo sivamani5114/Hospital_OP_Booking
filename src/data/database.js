@@ -82,7 +82,7 @@ export const initialHospitals = [
     ifscCode: 'HDFC0000123',
     accountType: 'Current',
     upiId: 'apollohealth@ybl',
-    upiQrCode: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=apollohealth@ybl&pn=Apollo%20Health%20City&am=700',
+    upiQrCode: '',
     bankProof: 'Cancelled Cheque Uploaded',
     createdAt: '2026-08-01'
   },
@@ -111,7 +111,7 @@ export const initialHospitals = [
     ifscCode: 'ICIC0000456',
     accountType: 'Current',
     upiId: 'sunshinehospitals@upi',
-    upiQrCode: 'https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=upi://pay?pa=sunshinehospitals@upi&pn=Sunshine%20Hospital&am=600',
+    upiQrCode: '',
     bankProof: 'Bank Statement Uploaded',
     createdAt: '2026-08-02'
   },

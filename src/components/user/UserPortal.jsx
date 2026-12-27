@@ -208,7 +208,7 @@ export default function UserPortal() {
     setIsPaying(true);
     const hosp = approvedHospitals.find(h => h._id === bookingDoctor?.hospitalId);
     const newBk = createBooking({
-      userId: currentUser?._id || 'usr-1',
+      userId: currentUser?._id || '',
       userName: patientDetails.name,
       userPhone: patientDetails.phone,
       patientAge: patientDetails.age,
@@ -280,12 +280,14 @@ export default function UserPortal() {
 
   const handleGatewaySuccess = (paymentTxnId) => {
     if (payingRef.current) return;
-    payingRef.current = true; setIsPaying(true);
+    const chosenMethod = gatewayModal.method;
+    payingRef.current = true;
+    setIsPaying(true);
     setGatewayModal(prev => ({ ...prev, isOpen: false }));
     const generatedRef = txnRefNumber || ('DUP' + Math.floor(1000000 + Math.random() * 9000000));
-    
+
     // Trigger verification animation and finalize booking
-    setPendingPaymentMethod(gatewayModal.method);
+    setPendingPaymentMethod(chosenMethod);
     setVerifyStep(0);
     setBookingStep('VERIFYING');
 
@@ -293,25 +295,29 @@ export default function UserPortal() {
     setTimeout(() => setVerifyStep(2), 2000);
     setTimeout(() => {
       payingRef.current = false;
-      finalizeConfirmedBooking(gatewayModal.method, generatedRef, paymentTxnId || ('TXN_' + Math.floor(1000000 + Math.random() * 9000000)));
+      finalizeConfirmedBooking(chosenMethod, generatedRef, paymentTxnId || ('TXN_' + Math.floor(1000000 + Math.random() * 9000000)));
     }, 3000);
   };
 
   const handleUpdateProfile = (e) => {
     e.preventDefault();
-    const updated = {
-      ...currentUser,
+    const profileUpdates = {
       fullName: profileForm.fullName,
       email: profileForm.email,
       dateOfBirth: profileForm.dateOfBirth,
       gender: profileForm.gender,
       address: profileForm.address,
-      ...(profileForm.newPassword ? { password: profileForm.newPassword } : {})
     };
-    setCurrentUser(updated);
+    const safeSessionUser = { ...currentUser, ...profileUpdates };
+    delete safeSessionUser.password;
+    setCurrentUser(safeSessionUser);
     if (updateUser && currentUser?._id) {
-      updateUser(currentUser._id, updated);
+      updateUser(currentUser._id, {
+        ...profileUpdates,
+        ...(profileForm.newPassword ? { password: profileForm.newPassword } : {})
+      });
     }
+    setProfileForm(prev => ({ ...prev, newPassword: '' }));
     setIsEditingProfile(false);
     if (showToast) {
       showToast('✅ Profile updated successfully!', 'success');
@@ -1531,37 +1537,38 @@ export default function UserPortal() {
                         )}
                       </div>
 
-                      {/* Dynamic Live QR Code with Countdown */}
-                      <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 shadow-xs">
-                        <div className="p-2 bg-white rounded-xl border border-slate-300 shadow-sm shrink-0">
-                          <img
-                            src={(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.upiQrCode || `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(`upi://pay?pa=${(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.upiId || 'paytm.s2zpy5u@pty'}&pn=${(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.hospitalName || 'Hospital'}&am=${bookingDoctor?.opFee || 100}&cu=INR&tr=${txnRefNumber}`)}`}
-                            className="w-28 h-28 object-contain rounded-lg"
-                            alt="Live UPI QR Code"
-                          />
-                        </div>
-                        <div className="space-y-1.5 text-center sm:text-left">
-                          <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2 py-0.5 rounded-full inline-block">
-                            Live Scanner Ready
-                          </span>
-                          <h5 className="font-bold text-xs text-slate-900">Scan with any Camera or UPI App</h5>
-                          <p className="text-[11px] text-slate-500 font-medium">
-                            Time Left to Pay : <span className="font-mono font-bold text-cyan-700">{formatTimer(paymentTimer)}</span>
-                          </p>
-                          <p className="text-[10px] text-slate-400 font-mono">
-                            Ref: {txnRefNumber}
-                          </p>
-                          <div className="pt-1">
-                            <a
-                              href={`upi://pay?pa=${(hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.upiId || 'paytm.s2zpy5u@pty'}&pn=${encodeURIComponent((hospitals.find(h => h._id === bookingDoctor?.hospitalId) || hospitals[0])?.hospitalName || 'Hospital')}&am=${bookingDoctor?.opFee || 100}&cu=INR&tr=${txnRefNumber}`}
-                              className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-slate-900 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg shadow-sm active:scale-95 transition-all"
-                            >
-                              <Smartphone className="w-3.5 h-3.5 text-cyan-400" />
-                              <span>Open in PhonePe / GPay App (Mobile)</span>
-                            </a>
+                      {/* Dynamic Offline QR Code with Countdown */}
+                      {(() => {
+                        const payHosp = hospitals.find(h => h._id === bookingDoctor?.hospitalId);
+                        const upiPayload = `upi://pay?pa=${payHosp?.upiId || ''}&pn=${payHosp?.hospitalName || 'Hospital'}&am=${bookingDoctor?.opFee || 0}&cu=INR&tr=${txnRefNumber}`;
+                        return (
+                          <div className="bg-white p-4 rounded-2xl border border-slate-200 flex flex-col sm:flex-row items-center gap-4 shadow-xs">
+                            <div className="p-2 bg-white rounded-xl border border-slate-300 shadow-sm shrink-0">
+                              {payHosp?.upiQrCode ? (
+                                <img
+                                  src={payHosp.upiQrCode}
+                                  className="w-28 h-28 object-contain rounded-lg"
+                                  alt="UPI QR Code"
+                                />
+                              ) : (
+                                <TicketQR value={upiPayload} size={112} />
+                              )}
+                            </div>
+                            <div className="space-y-1.5 text-center sm:text-left">
+                              <span className="bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold px-2 py-0.5 rounded-full inline-block">
+                                Demo / Simulated QR
+                              </span>
+                              <h5 className="font-bold text-xs text-slate-900">Do not send real money</h5>
+                              <p className="text-[11px] text-slate-500 font-medium">
+                                Time Left : <span className="font-mono font-bold text-cyan-700">{formatTimer(paymentTimer)}</span>
+                              </p>
+                              <p className="text-[10px] text-slate-400 font-mono">
+                                Ref: {txnRefNumber}
+                              </p>
+                            </div>
                           </div>
-                        </div>
-                      </div>
+                        );
+                      })()}
                     </div>
                   )}
 

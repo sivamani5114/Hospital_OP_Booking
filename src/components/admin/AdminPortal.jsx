@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { downloadCsv, printPdfReport } from '../../utils/exportUtils';
 import { getWaOtpLogs, ADMIN_PHONE_NUMBER } from '../../utils/whatsappService';
 import { autoVerifyHospitalCertificate, autoVerifyDoctorLicense } from '../../utils/certVerificationEngine';
+import { getSecurityLogs, clearSecurityLogs } from '../../utils/securityEngine';
 import CertificateVerificationModal from '../common/CertificateVerificationModal';
 import { 
   ShieldCheck, Users, Building2, Stethoscope, Calendar, Settings, 
@@ -63,8 +64,9 @@ export default function AdminPortal() {
 
   // User Form State
   const [userForm, setUserForm] = useState({
-    fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: 'password123', role: 'USER'
+    fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: '', role: 'USER'
   });
+  const [securityLogsTick, setSecurityLogsTick] = useState(0);
 
   // Hospital Form State
   const [hospForm, setHospForm] = useState({
@@ -96,6 +98,7 @@ export default function AdminPortal() {
   const totalDoctors = doctors.length;
   const totalBookings = bookings.length;
   const waOtpLogs = getWaOtpLogs();
+  const securityLogs = getSecurityLogs();
 
   const handleFileUpload = (e) => {
     const file = e.target.files[0];
@@ -112,7 +115,7 @@ export default function AdminPortal() {
     e.preventDefault();
     addUser(userForm);
     setShowAddUserModal(false);
-    setUserForm({ fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: 'password123', role: 'USER' });
+    setUserForm({ fullName: '', phone: '', email: '', dateOfBirth: '1995-01-01', gender: 'Male', address: '', password: '', role: 'USER' });
     alert('✅ User created by Admin!');
   };
 
@@ -580,7 +583,7 @@ export default function AdminPortal() {
                           </button>
                           <button
                             onClick={() => {
-                              const pwd = prompt('Enter new password for patient account:', 'password123');
+                              const pwd = prompt('Enter new password for patient account (min 8 chars):');
                               if (pwd) {
                                 resetUserPassword(u._id, pwd);
                                 alert('✅ Password updated successfully for user!');
@@ -1511,9 +1514,9 @@ export default function AdminPortal() {
                   <button
                     type="button"
                     onClick={() => {
-                      localStorage.removeItem('carepulse_security_audit_logs');
+                      clearSecurityLogs();
+                      setSecurityLogsTick(t => t + 1);
                       alert('🧹 Security Audit Trail cleared by Administrator.');
-                      window.location.reload();
                     }}
                     className="px-3 py-1.5 bg-slate-900 hover:bg-rose-950/40 text-slate-400 hover:text-rose-300 border border-slate-800 hover:border-rose-500/40 rounded-xl text-xs font-semibold cursor-pointer transition-all"
                   >
@@ -1566,17 +1569,17 @@ export default function AdminPortal() {
               </div>
 
               {/* Real-time Security Event Feed */}
-              <div className="space-y-2 pt-2">
+              <div className="space-y-2 pt-2" data-tick={securityLogsTick}>
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-slate-800 font-bold flex items-center gap-1.5">
-                    <FileText className="w-4 h-4 text-emerald-600" /> Live Security Events Stream ({JSON.parse(localStorage.getItem('carepulse_security_audit_logs') || '[]').length} Logged)
+                    <FileText className="w-4 h-4 text-emerald-600" /> Live Security Events Stream ({securityLogs.length} Logged)
                   </span>
-                  <span className="text-[10px] text-emerald-700 font-semibold font-mono">ENCRYPTED AUDIT TRAIL</span>
+                  <span className="text-[10px] text-emerald-700 font-semibold font-mono">AUDIT TRAIL</span>
                 </div>
 
                 <div className="max-h-64 overflow-y-auto custom-scrollbar bg-white p-3 rounded-2xl border border-slate-200 divide-y divide-slate-200 text-xs font-mono">
-                  {JSON.parse(localStorage.getItem('carepulse_security_audit_logs') || '[]').length > 0 ? (
-                    JSON.parse(localStorage.getItem('carepulse_security_audit_logs') || '[]').map((log, idx) => (
+                  {securityLogs.length > 0 ? (
+                    securityLogs.map((log, idx) => (
                       <div key={idx} className="py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-1 hover:bg-slate-50 px-2 rounded-lg transition-colors">
                         <div className="flex items-center gap-2">
                           <span className={`px-2 py-0.5 rounded text-[9px] font-extrabold shrink-0 ${
@@ -1634,6 +1637,15 @@ export default function AdminPortal() {
                 placeholder="Email Address"
                 value={userForm.email}
                 onChange={(e) => setUserForm(prev => ({ ...prev, email: e.target.value }))}
+                className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
+                required
+              />
+              <input
+                type="password"
+                placeholder="Temporary Password (min 8 characters)"
+                minLength={8}
+                value={userForm.password}
+                onChange={(e) => setUserForm(prev => ({ ...prev, password: e.target.value }))}
                 className="w-full bg-slate-900 border border-slate-800 rounded-xl p-2.5 text-white"
                 required
               />
@@ -2093,7 +2105,7 @@ export default function AdminPortal() {
             <div className="pt-2 border-t border-slate-800 flex flex-wrap gap-2 justify-end">
               <button
                 onClick={() => {
-                  const pwd = prompt(`Enter new password for ${selectedPatientDetails.fullName}:`, 'password123');
+                  const pwd = prompt(`Enter new password for ${selectedPatientDetails.fullName} (min 8 chars):`);
                   if (pwd) {
                     resetUserPassword(selectedPatientDetails._id, pwd);
                     alert('✅ Password reset successfully!');

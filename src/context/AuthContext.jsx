@@ -67,17 +67,27 @@ export function AuthProvider({ children }) {
       return { success: false, error: 'Invalid phone number.' };
     }
 
+    // Enforce anti-brute-force rate limit before password comparison
+    const rate = checkRateLimit(cleanPhone);
+    if (!rate.allowed) {
+      showToast(rate.message, 'error');
+      return { success: false, error: rate.message };
+    }
+
     // Find matching user
     let user = (users || []).find(u => {
       if (u.phone !== cleanPhone) return false;
-      if (u.password === cleanPass) return true;
+      if (u.password && u.password === cleanPass) return true;
       return false;
     });
 
     if (!user) {
-      showToast('❌ Invalid phone number or password.', 'error');
-      alert('❌ Invalid phone number or password!\n\nPlease check your credentials and try again.');
-      return { success: false, error: 'Invalid credentials.' };
+      const rec = recordFailedAttempt(cleanPhone);
+      const msg = rec.lockUntil
+        ? '🚫 Too many failed attempts. Account temporarily locked for 15 minutes.'
+        : '❌ Invalid phone number or password.';
+      showToast(msg, 'error');
+      return { success: false, error: msg };
     }
 
     if (user.status === 'INACTIVE' || user.status === 'SUSPENDED') {

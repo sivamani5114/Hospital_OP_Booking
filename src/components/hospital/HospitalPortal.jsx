@@ -5,6 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { downloadCsv, printPdfReport } from '../../utils/exportUtils';
 import { autoVerifyHospitalCertificate, autoVerifyDoctorLicense } from '../../utils/certVerificationEngine';
 import CertificateVerificationModal from '../common/CertificateVerificationModal';
+import TicketQR from '../common/TicketQR';
 import { 
   Building2, Users, Stethoscope, Calendar, Settings, LogOut, Plus, 
   CheckCircle, XCircle, Clock, Trash2, Edit3, ShieldAlert, BarChart3, X, Image as ImageIcon, Upload, ShieldCheck, Award, FileText, FileSpreadsheet, Sparkles, CheckCircle2, Phone, PhoneCall, MessageCircle 
@@ -25,8 +26,8 @@ export default function HospitalPortal() {
   // Separate Edit Profile Toggle State (Default: Read-Only Display Mode)
   const [isEditingProfile, setIsEditingProfile] = useState(false);
 
-  // Active Hospital object
-  const hospital = (hospitals && hospitals.find(h => h._id === currentUser?.hospitalId)) || (hospitals && hospitals[0]) || {};
+  // Active Hospital object (strictly matched to current user's hospitalId; never fall back to another hospital)
+  const hospital = (hospitals && hospitals.find(h => h._id === currentUser?.hospitalId)) || {};
   const hospitalDoctors = (doctors || []).filter(d => d.hospitalId === hospital?._id);
   const hospitalBookings = (bookings || []).filter(b => b.hospitalId === hospital?._id);
 
@@ -138,6 +139,26 @@ export default function HospitalPortal() {
     setIsEditingProfile(false);
     alert('✅ Hospital profile updated successfully!');
   };
+
+  if (!hospital?._id) {
+    return (
+      <div className="max-w-lg mx-auto my-12 bg-white border border-slate-200 rounded-3xl p-8 text-center shadow-sm space-y-4">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
+          <Building2 className="w-7 h-7" />
+        </div>
+        <h2 className="text-xl font-extrabold text-slate-900 font-outfit">No Hospital Linked</h2>
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Your account is not currently linked to an active hospital profile. Please contact the Super Administrator to link or restore your hospital desk.
+        </p>
+        <button
+          onClick={logout}
+          className="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold cursor-pointer"
+        >
+          Sign Out
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-20">
@@ -518,11 +539,18 @@ export default function HospitalPortal() {
                   {/* QR Preview */}
                   <div className="bg-slate-950 p-3 rounded-2xl border border-slate-800 flex flex-col items-center justify-center text-center space-y-2">
                     <div className="bg-white p-2 rounded-xl shadow">
-                      <img
-                        src={hospital.upiQrCode || `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=${encodeURIComponent(hospital.upiId || 'carepulse@ybl')}&pn=${encodeURIComponent(hospital.hospitalName || 'Hospital')}`}
-                        className="w-20 h-20 object-contain rounded-lg"
-                        alt="UPI QR Code"
-                      />
+                      {hospital.upiQrCode ? (
+                        <img
+                          src={hospital.upiQrCode}
+                          className="w-24 h-24 object-contain rounded-lg"
+                          alt="UPI QR Code"
+                        />
+                      ) : (
+                        <TicketQR
+                          value={`upi://pay?pa=${hospital.upiId || ''}&pn=${hospital.hospitalName || 'Hospital'}&cu=INR`}
+                          size={96}
+                        />
+                      )}
                     </div>
                     <span className="text-[10px] text-slate-400">Official UPI Standee QR</span>
                   </div>

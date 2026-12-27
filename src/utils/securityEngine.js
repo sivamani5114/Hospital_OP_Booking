@@ -63,9 +63,18 @@ export async function hashPassword(plainPassword) {
 const ATTEMPT_LIMIT = 5;
 const LOCKOUT_MINUTES = 15;
 
+function safeReadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export function checkRateLimit(identifier = 'login_user') {
   const key = `sec_ratelimit_${identifier}`;
-  const record = JSON.parse(localStorage.getItem(key) || '{"attempts":0,"lockUntil":0}');
+  const record = safeReadJson(key, { attempts: 0, lockUntil: 0 });
   const now = Date.now();
 
   if (record.lockUntil && now < record.lockUntil) {
@@ -88,7 +97,7 @@ export function checkRateLimit(identifier = 'login_user') {
 
 export function recordFailedAttempt(identifier = 'login_user') {
   const key = `sec_ratelimit_${identifier}`;
-  const record = JSON.parse(localStorage.getItem(key) || '{"attempts":0,"lockUntil":0}');
+  const record = safeReadJson(key, { attempts: 0, lockUntil: 0 });
   record.attempts = (record.attempts || 0) + 1;
 
   if (record.attempts >= ATTEMPT_LIMIT) {
