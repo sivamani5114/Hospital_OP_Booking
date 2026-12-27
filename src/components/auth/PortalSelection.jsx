@@ -43,7 +43,7 @@ export default function PortalSelection({ onSelectPortal }) {
       {/* Portal Selection Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7 max-w-4xl mx-auto">
 
-        {/* Patient Portal */}
+        {/* User Portal */}
         <button
           type="button"
           onClick={() => onSelectPortal('USER_LOGIN')}
@@ -57,7 +57,7 @@ export default function PortalSelection({ onSelectPortal }) {
                 <User className="w-6 h-6" />
               </div>
               <span className="text-[11px] font-bold text-cyan-800 uppercase tracking-wider bg-cyan-50 px-2.5 py-1 rounded-full border border-cyan-200">
-                Patient Portal
+                User Portal
               </span>
             </div>
 
@@ -87,7 +87,7 @@ export default function PortalSelection({ onSelectPortal }) {
           </div>
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-sm font-bold text-cyan-700 group-hover:text-cyan-800 relative z-10">
-            <span>Continue to Patient Login</span>
+            <span>Continue to User Login</span>
             <span className="w-8 h-8 rounded-xl bg-cyan-50 group-hover:bg-cyan-600 text-cyan-700 group-hover:text-white flex items-center justify-center transition-colors">
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </span>
