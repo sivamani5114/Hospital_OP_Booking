@@ -234,7 +234,7 @@ input::placeholder, textarea::placeholder {
   color: #94a3b8 !important;
 }
 
-/* ═══ CLEAN NEUTRAL MONOCHROME BUTTONS (No Colorful / Gradient Buttons) ═══ */
+/* ═══ CLEAN LIGHT-COLORED BUTTONS ═══ */
 button[class*="from-"]:not(.bg-white),
 button.bg-cyan-500, button.bg-cyan-600,
 button.bg-emerald-500, button.bg-emerald-600,
@@ -244,11 +244,11 @@ button.bg-blue-500, button.bg-blue-600,
 button.bg-amber-500, button.bg-amber-600,
 button.bg-violet-500, button.bg-violet-600,
 button.bg-teal-500, button.bg-teal-600 {
-  background-color: #0f172a !important;
+  background-color: #e0f2fe !important;
   background-image: none !important;
-  border-color: #0f172a !important;
-  color: #ffffff !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
+  border: 1px solid #bae6fd !important;
+  color: #0c4a6e !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
 button[class*="from-"]:not(.bg-white):hover,
@@ -260,8 +260,8 @@ button.bg-blue-500:hover, button.bg-blue-600:hover,
 button.bg-amber-500:hover, button.bg-amber-600:hover,
 button.bg-violet-500:hover, button.bg-violet-600:hover,
 button.bg-teal-500:hover, button.bg-teal-600:hover {
-  background-color: #1e293b !important;
-  border-color: #1e293b !important;
+  background-color: #bae6fd !important;
+  border-color: #7dd3fc !important;
 }
 
 button[class*="from-"]:not(.bg-white) *,
@@ -273,10 +273,10 @@ button.bg-blue-500 *, button.bg-blue-600 *,
 button.bg-amber-500 *, button.bg-amber-600 *,
 button.bg-violet-500 *, button.bg-violet-600 *,
 button.bg-teal-500 *, button.bg-teal-600 * {
-  color: #ffffff !important;
+  color: #0c4a6e !important;
 }
 
-/* Soft / Pastel / Outline Buttons → Clean White with Neutral Slate Border & Text */
+/* Soft / Pastel / Outline Buttons → Clean Light Slate */
 button[class*="bg-cyan-50"], button[class*="bg-cyan-100"], button[class*="bg-cyan-500/"], button[class*="bg-cyan-950"],
 button[class*="bg-emerald-50"], button[class*="bg-emerald-100"], button[class*="bg-emerald-500/"], button[class*="bg-emerald-950"],
 button[class*="bg-indigo-50"], button[class*="bg-indigo-100"], button[class*="bg-indigo-500/"], button[class*="bg-indigo-950"],
@@ -284,10 +284,10 @@ button[class*="bg-rose-50"], button[class*="bg-rose-100"], button[class*="bg-ros
 button[class*="bg-amber-50"], button[class*="bg-amber-100"], button[class*="bg-amber-500/"], button[class*="bg-amber-950"],
 button[class*="bg-blue-50"], button[class*="bg-blue-100"], button[class*="bg-blue-500/"],
 button[class*="bg-violet-50"], button[class*="bg-purple-50"] {
-  background-color: #ffffff !important;
+  background-color: #f8fafc !important;
   background-image: none !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
   box-shadow: none !important;
 }
 
@@ -299,7 +299,7 @@ button[class*="bg-amber-50"]:hover, button[class*="bg-amber-100"]:hover, button[
 button[class*="bg-blue-50"]:hover, button[class*="bg-blue-100"]:hover, button[class*="bg-blue-500/"]:hover,
 button[class*="bg-violet-50"]:hover, button[class*="bg-purple-50"]:hover {
   background-color: #f1f5f9 !important;
-  border-color: #94a3b8 !important;
+  border-color: #cbd5e1 !important;
 }
 
 /* Remove colorful text overrides on non-solid buttons */
